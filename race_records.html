@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        /* NAMESPACED STYLES - All styles are contained within .nbr-records */
+        .nbr-records {
+            font-family: Europa, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: white;
+            color: #1f1f1f;
+            line-height: 1.6;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+
+        .nbr-records * {
+            box-sizing: border-box;
+        }
+
+        .nbr-records .nbr-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .nbr-records .nbr-filter-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e2e8f0;
+        }
+
+        .nbr-records .nbr-filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .nbr-records .nbr-filter-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nbr-records .nbr-filter-item label {
+            font-family: 'Futura PT', Futura, 'Trebuchet MS', Arial, sans-serif;
+            font-weight: 600;
+            color: #414141;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .nbr-records .nbr-filter-item select {
+            font-family: Europa, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            background: white;
+            font-size: 1rem;
+            color: #414141;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            appearance: none;
+            background-image: url('data:image/svg+xml;charset=US-ASCII,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>');
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 16px;
+            padding-right: 40px;
+        }
+
+        .nbr-records .nbr-filter-item select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .nbr-records .nbr-filter-item select:hover {
+            border-color: #d1d5db;
+        }
+
+        .nbr-records .nbr-surface-filter {
+            display: none;
+            transition: all 0.3s ease;
+        }
+
+        .nbr-records .nbr-surface-filter.visible {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nbr-records .nbr-table-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e2e8f0;
+        }
+
+        .nbr-records .nbr-table-container {
+            overflow-x: auto;
+        }
+
+        .nbr-records table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+        }
+
+        .nbr-records th {
+            background: #f8fafc;
+            padding: 16px 20px;
+            text-align: left;
+            font-family: 'Futura PT', Futura, 'Trebuchet MS', Arial, sans-serif;
+            font-weight: 600;
+            color: #747474;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-size: 0.75rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .nbr-records td {
+            font-family: Europa, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            padding: 16px 20px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .nbr-records tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .nbr-records .nbr-rank-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: #dbeafe;
+            color: #414141;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 0.875rem;
+        }
+
+        .nbr-records .nbr-rank-badge.first {
+            background: #fddc5c;
+            color: #414141;
+        }
+
+        .nbr-records .nbr-rank-badge.second {
+            background: #e5e7eb;
+            color: #414141;
+        }
+
+        .nbr-records .nbr-rank-badge.third {
+            background: #e1bb7e;
+            color: #414141;
+        }
+
+        .nbr-records .nbr-time-cell {
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-weight: 700;
+            color: #1e40af;
+            font-size: 1rem;
+        }
+
+        .nbr-records .nbr-name-cell {
+            font-family: Europa, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-weight: 600;
+            color: #414141;
+        }
+
+        .nbr-records .nbr-race-cell {
+            font-family: Europa, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: #747474;
+        }
+
+        .nbr-records .nbr-date-cell {
+            font-family: Europa, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: #747474;
+            font-size: 0.8rem;
+        }
+
+        .nbr-records .nbr-no-results {
+            font-family: Europa, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            text-align: center;
+            padding: 60px 20px;
+            color: #747474;
+            font-size: 1.1rem;
+        }
+
+        .nbr-records .nbr-no-results::before {
+            content: "🏃‍♀️";
+            display: block;
+            font-size: 3rem;
+            margin-bottom: 16px;
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 768px) {
+            .nbr-records {
+                padding: 16px;
+            }
+
+            .nbr-records .nbr-filter-card {
+                padding: 20px;
+            }
+
+            .nbr-records .nbr-filter-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .nbr-records th,
+            .nbr-records td {
+                padding: 12px 16px;
+                font-size: 0.8rem;
+            }
+
+            .nbr-records .nbr-time-cell {
+                font-size: 0.9rem;
+            }
+
+            .nbr-records .nbr-rank-badge {
+                width: 28px;
+                height: 28px;
+                font-size: 0.75rem;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .nbr-records th,
+            .nbr-records td {
+                padding: 10px 12px;
+            }
+
+            .nbr-records .nbr-race-cell {
+                max-width: 150px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="nbr-records">
+        <div class="nbr-container">
+            <div class="nbr-filter-card">
+                <div class="nbr-filter-grid" id="filterGrid">
+                    <div class="nbr-filter-item">
+                        <label for="distanceFilter">Distance</label>
+                        <select id="distanceFilter" onchange="onDistanceChange()">
+                            <option value="Mile" selected>Mile</option>
+                            <option value="3K">3K</option>
+                            <option value="5K">5K</option>
+                            <option value="4M">4 Miles</option>
+                            <option value="5M">5 Miles</option>
+                            <option value="10K">10K</option>
+                            <option value="15K">15K</option>
+                            <option value="10M">10 Miles</option>
+                            <option value="Half Marathon">Half Marathon</option>
+                            <option value="Marathon">Marathon</option>
+                            <option value="NY Marathon">NYC Marathon</option>
+                            <option value="Distance Medley Relay">Distance Medley Relay</option>
+                        </select>
+                    </div>
+
+                    <div class="nbr-filter-item">
+                        <label for="ageGroupFilter">Age Group</label>
+                        <select id="ageGroupFilter" onchange="onAgeGroupGenderChange()">
+                            <option value="Open" selected>Open</option>
+                            <option value="40+">40+</option>
+                            <option value="50+">50+</option>
+                        </select>
+                    </div>
+
+                    <div class="nbr-filter-item">
+                        <label for="genderFilter">Gender</label>
+                        <select id="genderFilter" onchange="onAgeGroupGenderChange()">
+                            <option value="M" selected>Male</option>
+                            <option value="F">Female</option>
+                            <option value="X">Non-Binary</option>
+                        </select>
+                    </div>
+
+                    <div class="nbr-filter-item nbr-surface-filter" id="surfaceFilterContainer">
+                        <label for="surfaceFilter">Surface</label>
+                        <select id="surfaceFilter" onchange="filterTable()">
+                            <option value="Track">Track</option>
+                            <option value="Road">Road</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nbr-table-card">
+                <div class="nbr-table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Name</th>
+                                <th>Time</th>
+                                <th>Race</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="raceResults">
+                            <!-- The rows will be dynamically inserted here by JavaScript -->
+                        </tbody>
+                    </table>
+                    <div id="noResults" class="nbr-no-results" style="display: none;">
+                        No records found for the selected filters.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const data = [
+            { distance: "Mile", gender: "M", agegroup: "Open", rank: 1, name: "Alex Hoyt ", time: "0:04:19", race: "NYRR Night at the Races (4:19.44)", date: "Feb 2019" , surface: "Track" },
+            { distance: "Mile", gender: "M", agegroup: "Open", rank: 2, name: "Rick Reusser ", time: "0:04:24", race: "NYRR Night at the Races (4:24.17)", date: "Jan 2014" , surface: "Track" },
+            { distance: "Mile", gender: "M", agegroup: "Open", rank: 3, name: "Jay Schairbaum ", time: "0:04:26", race: "Trials of Miles (4:26.07)", date: "May 2023" , surface: "Track" },
+            { distance: "Mile", gender: "M", agegroup: "Open", rank: 4, name: "Ryan Phillips", time: "0:04:26", race: "NYFR Track Meet (26.38)", date: "Mar 2025" , surface: "Track" },
+            { distance: "Mile", gender: "M", agegroup: "Open", rank: 5, name: "Conor Lanz ", time: "0:04:26", race: "East River 5000 Hudson (4:26.70)", date: "Jun 2021" , surface: "Track" },
+            { distance: "Mile", gender: "M", agegroup: "Open", rank: 6, name: "Blake Arnold ", time: "0:04:26", race: "NYRR Night at the Races (4:26:75)", date: "Jan 2015" , surface: "Track" },
+            { distance: "Mile", gender: "M", agegroup: "Open", rank: 7, name: "Evan Cooper ", time: "0:04:27", race: "Ocean Breeze Miles Mania (4:27.66)", date: "Feb 2025" , surface: "Track" },
+            { distance: "Mile", gender: "M", agegroup: "Open", rank: 8, name: "Greg Clark", time: "0:04:29", race: "NYRR Night at the Races (4:29.54)", date: "Feb 2019" , surface: "Track" },
+            { distance: "Mile", gender: "M", agegroup: "Open", rank: 9, name: "Ciaran O'Donovan", time: "0:04:30", race: "NYRR Night at the Races (4:30.02)", date: "Jan 2016" , surface: "Track" },
+            { distance: "Mile", gender: "M", agegroup: "Open", rank: 10, name: "Xander Woolverton", time: "0:04:32", race: "NBR Track Meet (4:32:.8)", date: "Apr 2014" , surface: "Track" },
+            { distance: "Mile", gender: "M", agegroup: "Open", rank: 1, name: "Jay Schairbaum", time: "0:04:17", race: "Fifth Ave Mile", date: "Sep 2023" , surface: "Road" },
+            { distance: "Mile", gender: "M", agegroup: "Open", rank: 2, name: "Alex Hoyt", time: "0:04:18", race: "Fifth Ave Mile", date: "Sep 2019" , surface: "Road" },
+            { distance: "Mile", gender: "M", agegroup: "Open", rank: 3, name: "Stephen Johnson", time: "0:04:20", race: "Fifth Ave Mile", date: "Sep 2022" , surface: "Road" },
+            { distance: "Mile", gender: "M", agegroup: "Open", rank: 4, name: "Brian Mongeon", time: "0:04:21", race: "Fifth Ave Mile", date: "Sep 2012" , surface: "Road" },
+            { distance: "Mile", gender: "M", agegroup: "Open", rank: 5, name: "Ned Booth", time: "0:04:22", race: "Fifth Ave Mile", date: "Sep 2016" , surface: "Road" },
+            { distance: "Mile", gender: "M", agegroup: "Open", rank: 6, name: "Ricky Reusser", time: "0:04:24", race: "Fifth Ave Mile", date: "Jan 2014" , surface: "Road" },
+            { distance: "Mile", gender: "M", agegroup: "Open", rank: 7, name: "Owen Kendall", time: "0:04:25", race: "Fifth Ave Mile", date: "Sep 2011" , surface: "Road" },
+            { distance: "Mile", gender: "M", agegroup: "Open", rank: 8, name: "Logan Yu", time: "0:04:25", race: "Newport Mesa Spirit Run", date: "Mar 2018" , surface: "Road" },
+            { distance: "Mile", gender: "M", agegroup: "Open", rank: 9, name: "Scott Easey", time: "0:04:26", race: "Fifth Ave Mile", date: "Sep 2019" , surface: "Road" },
+            { distance: "Mile", gender: "M", agegroup: "Open", rank: 10, name: "Conor Lanz", time: "0:04:28", race: "Fifth Ave Mile", date: "Sep 2023" , surface: "Road" },
+            { distance: "3K", gender: "M", agegroup: "Open", rank: 1, name: "Jay Schairbaum", time: "0:08:34", race: "Night at the Races", date: "Feb 2023" , surface: "" },
+            { distance: "3K", gender: "M", agegroup: "Open", rank: 2, name: "Andre Ivankovic", time: "0:08:36", race: "NYC Gotham Cup", date: "Jan 2020" , surface: "" },
+            { distance: "3K", gender: "M", agegroup: "Open", rank: 3, name: "Greg Clark", time: "0:08:49", race: "Night at the Races", date: "Jan 2020" , surface: "" },
+            { distance: "3K", gender: "M", agegroup: "Open", rank: 4, name: "Alex Hoyt", time: "0:08:51", race: "NYC Gotham Cup", date: "Jan 2020" , surface: "" },
+            { distance: "3K", gender: "M", agegroup: "Open", rank: 5, name: "Xander Woolverton", time: "0:08:58", race: "Night at the Races", date: "Jan 2019" , surface: "" },
+            { distance: "3K", gender: "M", agegroup: "Open", rank: 6, name: "Mike Darnell", time: "0:09:01", race: "Night at the Races", date: "Jan 2020" , surface: "" },
+            { distance: "3K", gender: "M", agegroup: "Open", rank: 7, name: "Toby Zitsman", time: "0:09:02", race: "Trials of Miles", date: "Feb 2023" , surface: "" },
+            { distance: "3K", gender: "M", agegroup: "Open", rank: 8, name: "Ciaran O'Donovan", time: "0:09:04", race: "Night at the Races", date: "Feb 2023" , surface: "" },
+            { distance: "3K", gender: "M", agegroup: "Open", rank: 9, name: "Conor Lanz", time: "0:09:05", race: "Trials of Miles", date: "Feb 2023" , surface: "" },
+            { distance: "3K", gender: "M", agegroup: "Open", rank: 10, name: "Andy Kifer", time: "0:09:15", race: "FRNY Invitational ", date: "Mar 2015" , surface: "" },
+            { distance: "5K", gender: "M", agegroup: "Open", rank: 1, name: "Jay Schairbaum", time: "0:14:49", race: "Twilight", date: "Jul 2023" , surface: "" },
+            { distance: "5K", gender: "M", agegroup: "Open", rank: 2, name: "Ricky Reusser", time: "0:14:50", race: "Night at the Races", date: "Feb 2014" , surface: "" },
+            { distance: "5K", gender: "M", agegroup: "Open", rank: 3, name: "Ned Booth", time: "0:15:12", race: "BAA", date: "Apr 2019" , surface: "" },
+            { distance: "5K", gender: "M", agegroup: "Open", rank: 4, name: "Alex Hoyt", time: "0:15:13", race: "Night At the Races", date: "Jan 2019" , surface: "" },
+            { distance: "5K", gender: "M", agegroup: "Open", rank: 5, name: "Ryan Phillips", time: "0:15:17", race: "Percy Sutton", date: "Aug 2022" , surface: "" },
+            { distance: "5K", gender: "M", agegroup: "Open", rank: 6, name: "Greg Clark", time: "0:15:19", race: "East River", date: "Jun 2021" , surface: "" },
+            { distance: "5K", gender: "M", agegroup: "Open", rank: 7, name: "Nick Adams", time: "0:15:24", race: "East River", date: "Apr 2022" , surface: "" },
+            { distance: "5K", gender: "M", agegroup: "Open", rank: 8, name: "Conor Lanz", time: "0:15:26", race: "East River", date: "Jun 2021" , surface: "" },
+            { distance: "5K", gender: "M", agegroup: "Open", rank: 9, name: "Scott Easey", time: "0:15:30", race: "East River", date: "Apr 2022" , surface: "" },
+            { distance: "5K", gender: "M", agegroup: "Open", rank: 10, name: "Michael Darnell", time: "0:15:31", race: "Dash to the Finish", date: "May 2019" , surface: "" },
+            { distance: "4M", gender: "M", agegroup: "Open", rank: 1, name: "Jay Schairbaum", time: "0:19:55", race: "Race for the kids", date: "Apr 2022" , surface: "" },
+            { distance: "4M", gender: "M", agegroup: "Open", rank: 2, name: "Ned Booth", time: "0:20:23", race: "Race to Deliver", date: "Nov 2018" , surface: "" },
+            { distance: "4M", gender: "M", agegroup: "Open", rank: 3, name: "Nick Adams", time: "0:20:24", race: "Race for the kids", date: "Apr 2022" , surface: "" },
+            { distance: "4M", gender: "M", agegroup: "Open", rank: 4, name: "Conor Lanz", time: "0:20:25", race: "Race for the kids", date: "Apr 2022" , surface: "" },
+            { distance: "4M", gender: "M", agegroup: "Open", rank: 5, name: "Greg Clark", time: "0:20:25", race: "Race for the kids", date: "Apr 2022" , surface: "" },
+            { distance: "4M", gender: "M", agegroup: "Open", rank: 6, name: "Tim Jeffreys", time: "0:20:32", race: "Long Island", date: "Feb 2018" , surface: "" },
+            { distance: "4M", gender: "M", agegroup: "Open", rank: 7, name: "Chris Wong", time: "0:20:40", race: "Autism Speaks", date: "Sep 2013" , surface: "" },
+            { distance: "4M", gender: "M", agegroup: "Open", rank: 8, name: "Taylor Delhagen", time: "0:20:48", race: "Autism Speaks", date: "Sep 2013" , surface: "" },
+            { distance: "4M", gender: "M", agegroup: "Open", rank: 9, name: "Karl Paranya", time: "0:20:52", race: "Autism Speaks", date: "Sep 2014" , surface: "" },
+            { distance: "4M", gender: "M", agegroup: "Open", rank: 10, name: "Pavel Marosin", time: "0:21:03", race: "Fitness Games", date: "Sep 2010" , surface: "" },
+            { distance: "5M", gender: "M", agegroup: "Open", rank: 1, name: "Jay Schairbaum", time: "0:24:57", race: "Team Champs", date: "Jul 2023" , surface: "" },
+            { distance: "5M", gender: "M", agegroup: "Open", rank: 2, name: "Ryan Phillips", time: "0:25:01", race: "Team Champs", date: "Jul 2023" , surface: "" },
+            { distance: "5M", gender: "M", agegroup: "Open", rank: 3, name: "Tim Jeffreys", time: "0:26:01", race: "Team Champs", date: "Jul 2018" , surface: "" },
+            { distance: "5M", gender: "M", agegroup: "Open", rank: 4, name: "Alex Hoyt", time: "0:26:14", race: "Team Champs", date: "Jul 2019" , surface: "" },
+            { distance: "5M", gender: "M", agegroup: "Open", rank: 5, name: "Ned Booth", time: "0:26:18", race: "Team Champs", date: "Jul 2018" , surface: "" },
+            { distance: "5M", gender: "M", agegroup: "Open", rank: 6, name: "Chris Wong", time: "0:26:18", race: "Join the Voices", date: "Dec 2012" , surface: "" },
+            { distance: "5M", gender: "M", agegroup: "Open", rank: 7, name: "Taylor Delhagen", time: "0:26:20", race: "Join the Voices", date: "Dec 2012" , surface: "" },
+            { distance: "5M", gender: "M", agegroup: "Open", rank: 8, name: "Sean McCarthy", time: "0:26:24", race: "Team Champs", date: "Jul 2023" , surface: "" },
+            { distance: "5M", gender: "M", agegroup: "Open", rank: 9, name: "Greg Clark", time: "0:26:25", race: "Team Champs", date: "Jul 2018" , surface: "" },
+            { distance: "5M", gender: "M", agegroup: "Open", rank: 10, name: "Karl Paranya", time: "0:26:25", race: "Fred Lebow", date: "Jan 2010" , surface: "" },
+            { distance: "10K", gender: "M", agegroup: "Open", rank: 1, name: "Jay Schairbaum", time: "0:31:13", race: "Queens", date: "Jun 2023" , surface: "" },
+            { distance: "10K", gender: "M", agegroup: "Open", rank: 2, name: "Ned Booth", time: "0:31:44", race: "Healthy Kidney", date: "Apr 2019" , surface: "" },
+            { distance: "10K", gender: "M", agegroup: "Open", rank: 3, name: "Yuval Carmi", time: "0:32:08", race: "Healthy Kidney", date: "May 2010" , surface: "" },
+            { distance: "10K", gender: "M", agegroup: "Open", rank: 4, name: "Michael Darnell", time: "0:32:09", race: "Healthy Kidney", date: "Apr 2019" , surface: "" },
+            { distance: "10K", gender: "M", agegroup: "Open", rank: 5, name: "Alex Hoyt", time: "0:32:30", race: "Healthy Kidney", date: "Apr 2019" , surface: "" },
+            { distance: "10K", gender: "M", agegroup: "Open", rank: 6, name: "Karl Paranya", time: "0:32:44", race: "Scotland Run", date: "Apr 2010" , surface: "" },
+            { distance: "10K", gender: "M", agegroup: "Open", rank: 7, name: "Greg Clark", time: "0:32:48", race: "Queens", date: "Jun 2019" , surface: "" },
+            { distance: "10K", gender: "M", agegroup: "Open", rank: 8, name: "Pablo Kohan", time: "0:32:50", race: "Queens", date: "Jun 2019" , surface: "" },
+            { distance: "10K", gender: "M", agegroup: "Open", rank: 9, name: "Ben Leese", time: "0:32:50", race: "Scotland Run", date: "Apr 2014" , surface: "" },
+            { distance: "10K", gender: "M", agegroup: "Open", rank: 10, name: "Chris Wong", time: "0:32:52", race: "Scotland Run", date: "Apr 2013" , surface: "" },
+            { distance: "15K", gender: "M", agegroup: "Open", rank: 1, name: "Ned Booth", time: "0:49:18", race: "Ted Corbitt", date: "Dec 2018" , surface: "" },
+            { distance: "15K", gender: "M", agegroup: "Open", rank: 2, name: "Karl Paranya", time: "0:49:44", race: "Ted Corbitt", date: "Dec 2014" , surface: "" },
+            { distance: "15K", gender: "M", agegroup: "Open", rank: 3, name: "Jay Schairbaum", time: "0:49:51", race: "Ted Corbitt", date: "Dec 2024" , surface: "" },
+            { distance: "15K", gender: "M", agegroup: "Open", rank: 4, name: "Tim Jeffreys", time: "0:50:03", race: "Ted Corbitt", date: "Dec 2014" , surface: "" },
+            { distance: "15K", gender: "M", agegroup: "Open", rank: 5, name: "Ciaran O'Donovan", time: "0:50:53", race: "Ted Corbitt", date: "Dec 2018" , surface: "" },
+            { distance: "15K", gender: "M", agegroup: "Open", rank: 6, name: "Toby Zitsman", time: "0:50:54", race: "Ted Corbitt", date: "Dec 2021" , surface: "" },
+            { distance: "15K", gender: "M", agegroup: "Open", rank: 7, name: "Nick Adams", time: "0:51:11", race: "Ted Corbitt", date: "Dec 2019" , surface: "" },
+            { distance: "15K", gender: "M", agegroup: "Open", rank: 8, name: "Christopher Henn", time: "0:51:19", race: "Ted Corbitt", date: "Dec 2024" , surface: "" },
+            { distance: "15K", gender: "M", agegroup: "Open", rank: 9, name: "Xander Woolverton", time: "0:51:28", race: "Ted Corbitt", date: "Dec 2018" , surface: "" },
+            { distance: "15K", gender: "M", agegroup: "Open", rank: 10, name: "John Paul Montes", time: "0:51:42", race: "New York", date: "Mar 2011" , surface: "" },
+            { distance: "10M", gender: "M", agegroup: "Open", rank: 1, name: "Jay Schairbaum", time: "0:51:34", race: "Bronx", date: "Sep 2023" , surface: "" },
+            { distance: "10M", gender: "M", agegroup: "Open", rank: 2, name: "Tim Jeffreys", time: "0:52:13", race: "Bronx", date: "Sep 2018" , surface: "" },
+            { distance: "10M", gender: "M", agegroup: "Open", rank: 3, name: "Ned Booth", time: "0:52:29", race: "Bronx", date: "Sep 2018" , surface: "" },
+            { distance: "10M", gender: "M", agegroup: "Open", rank: 4, name: "Ricky Reusser", time: "0:52:53", race: "Cherry Tree", date: "Feb 2014" , surface: "" },
+            { distance: "10M", gender: "M", agegroup: "Open", rank: 5, name: "Scott Easey", time: "0:54:41", race: "Cherry Tree", date: "Feb 2018" , surface: "" },
+            { distance: "10M", gender: "M", agegroup: "Open", rank: 6, name: "Ciaran O'Donovan", time: "0:54:41", race: "Bronx", date: "Sep 2018" , surface: "" },
+            { distance: "10M", gender: "M", agegroup: "Open", rank: 7, name: "Jack Mulvaney", time: "0:55:08", race: "Bronx", date: "Sep 2019" , surface: "" },
+            { distance: "10M", gender: "M", agegroup: "Open", rank: 8, name: "Nick Adams", time: "0:55:49", race: "Bronx", date: "Sep 2019" , surface: "" },
+            { distance: "10M", gender: "M", agegroup: "Open", rank: 9, name: "Toby Zitsman", time: "0:55:49", race: "Bronx", date: "Sep 2022" , surface: "" },
+            { distance: "10M", gender: "M", agegroup: "Open", rank: 10, name: "Ben Leese", time: "0:55:52", race: "Bronx", date: "Sep 2017" , surface: "" },
+            { distance: "Half Marathon", gender: "M", agegroup: "Open", rank: 1, name: "Jay Schairbaum", time: "1:08:08", race: "Brooklyn", date: "May 2023" , surface: "" },
+            { distance: "Half Marathon", gender: "M", agegroup: "Open", rank: 2, name: "Tim Jeffreys", time: "1:10:05", race: "Brooklyn", date: "May 2018" , surface: "" },
+            { distance: "Half Marathon", gender: "M", agegroup: "Open", rank: 3, name: "Scott Easey", time: "1:10:09", race: "Indianapolis", date: "Nov 2021" , surface: "" },
+            { distance: "Half Marathon", gender: "M", agegroup: "Open", rank: 4, name: "Ryan Phillips", time: "1:10:15", race: "Brooklyn Half", date: "May 2025" , surface: "" },
+            { distance: "Half Marathon", gender: "M", agegroup: "Open", rank: 5, name: "Conor Lanz", time: "1:10:35", race: "Trials of Miles", date: "Sep 2021" , surface: "" },
+            { distance: "Half Marathon", gender: "M", agegroup: "Open", rank: 6, name: "Ben Leese", time: "1:10:45", race: "Brooklyn", date: "May 2014" , surface: "" },
+            { distance: "Half Marathon", gender: "M", agegroup: "Open", rank: 7, name: "Greg Clark", time: "1:10:48", race: "Philadelphia", date: "Nov 2018" , surface: "" },
+            { distance: "Half Marathon", gender: "M", agegroup: "Open", rank: 8, name: "Alex Hoyt", time: "1:10:54", race: "Brooklyn", date: "May 2019" , surface: "" },
+            { distance: "Half Marathon", gender: "M", agegroup: "Open", rank: 9, name: "Ned Booth", time: "1:10:57", race: "Brooklyn", date: "May 2019" , surface: "" },
+            { distance: "Half Marathon", gender: "M", agegroup: "Open", rank: 10, name: "Karl Paranya", time: "1:10:59", race: "Grete's Great Gallop", date: "Oct 2014" , surface: "" },
+            { distance: "Marathon", gender: "M", agegroup: "Open", rank: 1, name: "Jay Schairbaum", time: "2:24:42", race: "Philadelphia", date: "Nov 2023" , surface: "" },
+            { distance: "Marathon", gender: "M", agegroup: "Open", rank: 2, name: "Evan Cooper", time: "2:28:05", race: "Berlin", date: "Sep 2024" , surface: "" },
+            { distance: "Marathon", gender: "M", agegroup: "Open", rank: 3, name: "Pablo Kohan", time: "2:28:42", race: "Philadelphia", date: "Nov 2021" , surface: "" },
+            { distance: "Marathon", gender: "M", agegroup: "Open", rank: 4, name: "Scott Easey", time: "2:29:08", race: "London", date: "Apr 2024" , surface: "" },
+            { distance: "Marathon", gender: "M", agegroup: "Open", rank: 5, name: "Conner Sexton", time: "2:29:17", race: "CIM", date: "Dec 2024" , surface: "" },
+            { distance: "Marathon", gender: "M", agegroup: "Open", rank: 6, name: "Christopher Henn", time: "2:31:32", race: "Berlin", date: "Sep 2024" , surface: "" },
+            { distance: "Marathon", gender: "M", agegroup: "Open", rank: 7, name: "Ryan Phillips", time: "2:31:39", race: "Boston", date: "Apr 2024" , surface: "" },
+            { distance: "Marathon", gender: "M", agegroup: "Open", rank: 8, name: "Ben Leese", time: "2:31:52", race: "New York", date: "Nov 2014" , surface: "" },
+            { distance: "Marathon", gender: "M", agegroup: "Open", rank: 9, name: "Lee Weisberger", time: "2:32:39", race: "Jersey City Marathon", date: "Apr 2025" , surface: "" },
+            { distance: "Marathon", gender: "M", agegroup: "Open", rank: 10, name: "Jack Mulvaney", time: "2:33:20", race: "Philadelphia", date: "Nov 2021" , surface: "" },
+            { distance: "NY Marathon", gender: "M", agegroup: "Open", rank: 1, name: "Jay Schairbaum", time: "2:26:16", race: "New York", date: "Nov 2021" , surface: "" },
+            { distance: "NY Marathon", gender: "M", agegroup: "Open", rank: 2, name: "Ben Leese", time: "2:31:52", race: "New York", date: "Nov 2014" , surface: "" },
+            { distance: "NY Marathon", gender: "M", agegroup: "Open", rank: 3, name: "Tim Jeffreys", time: "2:33:48", race: "New York", date: "Nov 2018" , surface: "" },
+            { distance: "NY Marathon", gender: "M", agegroup: "Open", rank: 4, name: "Gregory Clark", time: "2:34:30", race: "New York", date: "Nov 2019" , surface: "" },
+            { distance: "NY Marathon", gender: "M", agegroup: "Open", rank: 5, name: "Alex Hoyt", time: "2:36:12", race: "New York", date: "Nov 2019" , surface: "" },
+            { distance: "NY Marathon", gender: "M", agegroup: "Open", rank: 6, name: "Keith Forlenza", time: "2:36:44", race: "New York", date: "Nov 2024" , surface: "" },
+            { distance: "NY Marathon", gender: "M", agegroup: "Open", rank: 7, name: "Conor Lanz", time: "2:36:55", race: "New York", date: "Nov 2021" , surface: "" },
+            { distance: "NY Marathon", gender: "M", agegroup: "Open", rank: 8, name: "Ryan Shanley", time: "2:37:03", race: "New York", date: "Nov 2019" , surface: "" },
+            { distance: "NY Marathon", gender: "M", agegroup: "Open", rank: 9, name: "Jeff Poindexter", time: "2:37:51", race: "New York", date: "Nov 2017" , surface: "" },
+            { distance: "NY Marathon", gender: "M", agegroup: "Open", rank: 10, name: "Stephen Tranter", time: "2:38:10", race: "New York", date: "Nov 2015" , surface: "" },
+            { distance: "Distance Medley Relay", gender: "M", agegroup: "Open", rank: 1, name: "Alex Hoyt, Michael Perri, Colin Laughlin, Andre Ivankovic (10:25.75)", time: "0:10:25", race: "New York", date: "Feb 2020" , surface: "" },
+            { distance: "Distance Medley Relay", gender: "M", agegroup: "Open", rank: 2, name: "Greg Clark, Michael Larken, Thomas Selveggi, Alex Hoyt (10:25.93)", time: "0:10:25", race: "New York", date: "Feb 2019" , surface: "" },
+            { distance: "Distance Medley Relay", gender: "M", agegroup: "Open", rank: 3, name: "Ben Corson, Leo Generali, Casey Tauber, Jay Schairbaum", time: "0:10:55", race: "117th Milrose Games", date: "Feb 2025" , surface: "" },
+            { distance: "Mile", gender: "F", agegroup: "Open", rank: 1, name: "Lauren Perkins", time: "0:05:05", race: "Night at the Races", date: "Feb 2018" , surface: "Track" },
+            { distance: "Mile", gender: "F", agegroup: "Open", rank: 2, name: "Annick Lamar", time: "0:05:10", race: "Night At the Races", date: "Feb 2019" , surface: "Track" },
+            { distance: "Mile", gender: "F", agegroup: "Open", rank: 3, name: "Shanna Heaney", time: "0:05:16", race: "NBR Track Meet (5:16.5)", date: "Apr 2025" , surface: "Track" },
+            { distance: "Mile", gender: "F", agegroup: "Open", rank: 4, name: "Danielle Aspitz", time: "0:05:17", race: "Ocean Breeze Miles Mania", date: "Jan 2025" , surface: "Track" },
+            { distance: "Mile", gender: "F", agegroup: "Open", rank: 5, name: "Nicolette St Lawrence", time: "0:05:23", race: "NBR Track Meet (5:23.7)", date: "Apr 2019" , surface: "Track" },
+            { distance: "Mile", gender: "F", agegroup: "Open", rank: 6, name: "Becca Ades", time: "0:05:24", race: "NBR Track Meet (5:24.9)", date: "Apr 2023" , surface: "Track" },
+            { distance: "Mile", gender: "F", agegroup: "Open", rank: 7, name: "Tara Merigan", time: "0:05:21", race: "NBR Track Meet (5:21.2)", date: "Apr 2025" , surface: "Track" },
+            { distance: "Mile", gender: "F", agegroup: "Open", rank: 8, name: "Phoebe Ward", time: "0:05:22", race: "NBR Track Meet (5:22.9)", date: "Apr 2025" , surface: "Track" },
+            { distance: "Mile", gender: "F", agegroup: "Open", rank: 9, name: "Kaitlyn DiBello", time: "0:05:32", race: "NBR Track Meet (5:32.7)", date: "Apr 2019" , surface: "Track" },
+            { distance: "Mile", gender: "F", agegroup: "Open", rank: 10, name: "Chelsea Katzenberg", time: "0:05:32", race: "NBR Track Meet (5:32.9)", date: "Apr 2021" , surface: "Track" },
+            { distance: "Mile", gender: "F", agegroup: "Open", rank: 1, name: "Erica Jackey", time: "0:04:53", race: "Fifth Ave Mile", date: "Sep 2017" , surface: "Road" },
+            { distance: "Mile", gender: "F", agegroup: "Open", rank: 2, name: "Teresa McWalters", time: "0:04:57", race: "Fifth Ave Mile", date: "Sep 2014" , surface: "Road" },
+            { distance: "Mile", gender: "F", agegroup: "Open", rank: 3, name: "Anna Hope Emerson", time: "0:05:02", race: "Fifth Ave Mile", date: "Sep 2023" , surface: "Road" },
+            { distance: "Mile", gender: "F", agegroup: "Open", rank: 4, name: "Shanna Heaney", time: "0:05:09", race: "Fifth Ave Mile", date: "Sep 2024" , surface: "Road" },
+            { distance: "Mile", gender: "F", agegroup: "Open", rank: 5, name: "Danielle Aspitz", time: "0:05:10", race: "Fifth Ave Mile", date: "Sep 2023" , surface: "Road" },
+            { distance: "Mile", gender: "F", agegroup: "Open", rank: 6, name: "Becky Schaumberg", time: "0:05:12", race: "Fifth Ave Mile", date: "Sep 2015" , surface: "Road" },
+            { distance: "Mile", gender: "F", agegroup: "Open", rank: 7, name: "Becca Ades", time: "0:05:13", race: "Fifth Ave Mile", date: "Sep 2022" , surface: "Road" },
+            { distance: "Mile", gender: "F", agegroup: "Open", rank: 8, name: "Marie Barnett", time: "0:05:14", race: "Fifth Ave Mile", date: "Sep 2016" , surface: "Road" },
+            { distance: "Mile", gender: "F", agegroup: "Open", rank: 9, name: "Tara Merigan", time: "0:05:22", race: "Brooklyn Mile", date: "Aug 2025" , surface: "Road" },
+            { distance: "Mile", gender: "F", agegroup: "Open", rank: 10, name: "Taeya Konishi Schogel", time: "0:05:23", race: "Fifth Ave Mile", date: "Sep 2023" , surface: "Road" },
+            { distance: "3K", gender: "F", agegroup: "Open", rank: 1, name: "Lauren Perkins", time: "0:10:26", race: "Night At the Races", date: "Jan 2018" , surface: "" },
+            { distance: "3K", gender: "F", agegroup: "Open", rank: 2, name: "Becca Ades", time: "0:10:34", race: "Twilight Indoor ", date: "Feb 2023" , surface: "" },
+            { distance: "3K", gender: "F", agegroup: "Open", rank: 3, name: "Lilly Wolfson", time: "0:10:34", race: "Night at the Races", date: "Feb 2018" , surface: "" },
+            { distance: "3K", gender: "F", agegroup: "Open", rank: 4, name: "Marie Barnett", time: "0:10:39", race: "Night at the Races", date: "Jan 2016" , surface: "" },
+            { distance: "3K", gender: "F", agegroup: "Open", rank: 5, name: "Annick Lamar", time: "0:10:42", race: "Night at the Races", date: "Jan 2019" , surface: "" },
+            { distance: "3K", gender: "F", agegroup: "Open", rank: 6, name: "Tara Merigan", time: "0:10:44", race: "Armory Club Champs", date: "Mar 2025" , surface: "" },
+            { distance: "3K", gender: "F", agegroup: "Open", rank: 7, name: "Laura Coogan", time: "0:10:46", race: "Night at the Races", date: "Feb 2019" , surface: "" },
+            { distance: "3K", gender: "F", agegroup: "Open", rank: 8, name: "Sayo Yamagata", time: "0:10:46", race: "Night at the Races", date: "Feb 2014" , surface: "" },
+            { distance: "3K", gender: "F", agegroup: "Open", rank: 9, name: "Erica Jackey", time: "0:10:50", race: "Night at the Races", date: "Jan 2018" , surface: "" },
+            { distance: "3K", gender: "F", agegroup: "Open", rank: 10, name: "Shanna Heaney", time: "0:10:50", race: "Night at the Races", date: "Feb 2024" , surface: "" },
+            { distance: "5K", gender: "F", agegroup: "Open", rank: 1, name: "Phoebe Ward", time: "0:17:09", race: "Al Goldstein ", date: "Jun 2025" , surface: "" },
+            { distance: "5K", gender: "F", agegroup: "Open", rank: 2, name: "Lauren Perkins", time: "0:17:14", race: "BAA", date: "Apr 2018" , surface: "" },
+            { distance: "5K", gender: "F", agegroup: "Open", rank: 3, name: "Marie Barnett", time: "0:17:18", race: "Dime McCarren", date: "Jul 2025" , surface: "" },
+            { distance: "5K", gender: "F", agegroup: "Open", rank: 4, name: "Angela Ortiz", time: "0:17:23", race: "Icahn Speed Series", date: "Jul 2018" , surface: "" },
+            { distance: "5K", gender: "F", agegroup: "Open", rank: 5, name: "Gabby Tofig", time: "0:17:26", race: "East River", date: "Apr 2021" , surface: "" },
+            { distance: "5K", gender: "F", agegroup: "Open", rank: 6, name: "Erica Jackey", time: "0:17:55", race: "Wash Heights", date: "Mar 2018" , surface: "" },
+            { distance: "5K", gender: "F", agegroup: "Open", rank: 7, name: "Becca Ades", time: "0:18:02", race: "East River", date: "Apr 2022" , surface: "" },
+            { distance: "5K", gender: "F", agegroup: "Open", rank: 8, name: "Danielle Aspitz", time: "0:18:06", race: "Wash Heights", date: "Mar 2024" , surface: "" },
+            { distance: "5K", gender: "F", agegroup: "Open", rank: 9, name: "Becky Schaumberg", time: "0:18:07", race: "Great Eastern State Breakout", date: "Oct 2017" , surface: "" },
+            { distance: "5K", gender: "F", agegroup: "Open", rank: 10, name: "Laura Coogan", time: "0:18:07", race: "Red Hook Criterium", date: "Apr 2016" , surface: "" },
+            { distance: "4M", gender: "F", agegroup: "Open", rank: 1, name: "Angela Ortiz", time: "0:22:48", race: "Al Gordon", date: "Feb 2018" , surface: "" },
+            { distance: "4M", gender: "F", agegroup: "Open", rank: 2, name: "Lauren Perkins", time: "0:22:55", race: "Long Island", date: "Feb 2018" , surface: "" },
+            { distance: "4M", gender: "F", agegroup: "Open", rank: 3, name: "Phoebe Ward", time: "0:22:57", race: "Run As One", date: "Apr 2025" , surface: "" },
+            { distance: "4M", gender: "F", agegroup: "Open", rank: 4, name: "Mary Harrington", time: "0:23:16", race: "Run As One", date: "Apr 2024" , surface: "" },
+            { distance: "4M", gender: "F", agegroup: "Open", rank: 5, name: "Gabriella Zak", time: "0:23:22", race: "Run As One", date: "Apr 2025" , surface: "" },
+            { distance: "4M", gender: "F", agegroup: "Open", rank: 6, name: "Teresa McWalters", time: "0:23:41", race: "Autism Speaks", date: "Sep 2014" , surface: "" },
+            { distance: "4M", gender: "F", agegroup: "Open", rank: 7, name: "Grace Heymsfield", time: "0:23:52", race: "Al Gordon", date: "Feb 2022" , surface: "" },
+            { distance: "4M", gender: "F", agegroup: "Open", rank: 8, name: "Becca Ades", time: "0:23:54", race: "Race for the kids", date: "Apr 2022" , surface: "" },
+            { distance: "4M", gender: "F", agegroup: "Open", rank: 9, name: "Kaitlyn DiBello", time: "0:24:15", race: "Al Gordon", date: "Feb 2020" , surface: "" },
+            { distance: "4M", gender: "F", agegroup: "Open", rank: 10, name: "Nicolette St Lawrence", time: "0:24:24", race: "Retro Run", date: "Jun 2016" , surface: "" },
+            { distance: "5M", gender: "F", agegroup: "Open", rank: 1, name: "Angela Ortiz", time: "0:28:34", race: "Team Champs", date: "Jul 2018" , surface: "" },
+            { distance: "5M", gender: "F", agegroup: "Open", rank: 2, name: "Lauren Perkins", time: "0:28:44", race: "France Run", date: "Aug 2018" , surface: "" },
+            { distance: "5M", gender: "F", agegroup: "Open", rank: 3, name: "Teresa McWalters", time: "0:29:11", race: "Team Champs", date: "Aug 2014" , surface: "" },
+            { distance: "5M", gender: "F", agegroup: "Open", rank: 4, name: "Casey Nelson", time: "0:29:14", race: "Team Champs", date: "Jul 2025" , surface: "" },
+            { distance: "5M", gender: "F", agegroup: "Open", rank: 5, name: "Danielle Aspitz", time: "0:29:53", race: "Team Champs", date: "Jul 2025" , surface: "" },
+            { distance: "5M", gender: "F", agegroup: "Open", rank: 6, name: "Nicolette St Lawrence", time: "0:29:56", race: "PS Marathon Kickoff", date: "Oct 2018" , surface: "" },
+            { distance: "5M", gender: "F", agegroup: "Open", rank: 7, name: "Samantha Snukis", time: "0:30:01", race: "Team Champs", date: "Aug 2013" , surface: "" },
+            { distance: "5M", gender: "F", agegroup: "Open", rank: 8, name: "Sayo Yamagata", time: "0:30:10", race: "Team Champs", date: "Aug 2013" , surface: "" },
+            { distance: "5M", gender: "F", agegroup: "Open", rank: 9, name: "Lilly Wolfson", time: "0:30:20", race: "Team Champs", date: "Jul 2018" , surface: "" },
+            { distance: "5M", gender: "F", agegroup: "Open", rank: 10, name: "Nicole Quilliam", time: "0:30:21", race: "Team Champs", date: "Aug 2017" , surface: "" },
+            { distance: "10K", gender: "F", agegroup: "Open", rank: 1, name: "Angela Ortiz", time: "0:35:12", race: "Queens", date: "Jun 2018" , surface: "" },
+            { distance: "10K", gender: "F", agegroup: "Open", rank: 2, name: "Lauren Perkins", time: "0:35:56", race: "Healthy Kidney", date: "Apr 2018" , surface: "" },
+            { distance: "10K", gender: "F", agegroup: "Open", rank: 3, name: "Marie Barnett", time: "0:37:18", race: "Mini 10k", date: "Jun 2025" , surface: "" },
+            { distance: "10K", gender: "F", agegroup: "Open", rank: 4, name: "Casey Nelson", time: "0:37:20", race: "Mini 10k", date: "Jun 2025" , surface: "" },
+            { distance: "10K", gender: "F", agegroup: "Open", rank: 5, name: "Lilly Wolfson", time: "0:37:23", race: "Queens", date: "Jun 2018" , surface: "" },
+            { distance: "10K", gender: "F", agegroup: "Open", rank: 6, name: "Danielle Aspitz", time: "0:37:25", race: "Queens", date: "Jun 2024" , surface: "" },
+            { distance: "10K", gender: "F", agegroup: "Open", rank: 7, name: "Allison Felsenthal", time: "0:38:04", race: "Queens", date: "Jun 2022" , surface: "" },
+            { distance: "10K", gender: "F", agegroup: "Open", rank: 8, name: "Nicolette St Lawrence", time: "0:38:07", race: "Healthy Kidney", date: "Apr 2018" , surface: "" },
+            { distance: "10K", gender: "F", agegroup: "Open", rank: 9, name: "Becky Schaumberg", time: "0:38:12", race: "New York", date: "Jun 2018" , surface: "" },
+            { distance: "10K", gender: "F", agegroup: "Open", rank: 10, name: "Gabby Tofig", time: "0:38:15", race: "Healthy Kidney", date: "Apr 2019" , surface: "" },
+            { distance: "15K", gender: "F", agegroup: "Open", rank: 1, name: "Danielle Aspitz", time: "0:56:59", race: "Ted Corbitt", date: "Dec 2024" , surface: "" },
+            { distance: "15K", gender: "F", agegroup: "Open", rank: 2, name: "Angela Ortiz", time: "0:57:04", race: "Ted Corbitt", date: "Dec 2016" , surface: "" },
+            { distance: "15K", gender: "F", agegroup: "Open", rank: 3, name: "Lauren Perkins", time: "0:57:14", race: "Ted Corbitt", date: "Dec 2017" , surface: "" },
+            { distance: "15K", gender: "F", agegroup: "Open", rank: 4, name: "Marie Barnett", time: "0:58:19", race: "Ted Corbitt", date: "Dec 2016" , surface: "" },
+            { distance: "15K", gender: "F", agegroup: "Open", rank: 5, name: "Iman Wilkerson", time: "0:59:04", race: "Ted Corbitt", date: "Dec 2012" , surface: "" },
+            { distance: "15K", gender: "F", agegroup: "Open", rank: 6, name: "Becca Ades", time: "0:59:15", race: "Ted Corbitt", date: "Dec 2022" , surface: "" },
+            { distance: "15K", gender: "F", agegroup: "Open", rank: 7, name: "Margaret Geary", time: "0:59:47", race: "Ted Corbitt", date: "Dec 2024" , surface: "" },
+            { distance: "15K", gender: "F", agegroup: "Open", rank: 8, name: "Kalli White", time: "0:59:49", race: "Ted Corbitt", date: "Dec 2016" , surface: "" },
+            { distance: "15K", gender: "F", agegroup: "Open", rank: 9, name: "Kaitlyn Dibello", time: "0:59:57", race: "Ted Corbitt", date: "Dec 2021" , surface: "" },
+            { distance: "15K", gender: "F", agegroup: "Open", rank: 10, name: "Sayo Yamagata", time: "1:00:06", race: "Ted Corbitt", date: "Dec 2013" , surface: "" },
+            { distance: "10M", gender: "F", agegroup: "Open", rank: 1, name: "Lauren Perkins", time: "0:57:39", race: "Broad Street Run", date: "May 2018" , surface: "" },
+            { distance: "10M", gender: "F", agegroup: "Open", rank: 2, name: "Gabby Tofig", time: "0:58:04", race: "Broad Street Run", date: "May 2022" , surface: "" },
+            { distance: "10M", gender: "F", agegroup: "Open", rank: 3, name: "Angela Ortiz", time: "0:58:34", race: "Bronx", date: "Sep 2018" , surface: "" },
+            { distance: "10M", gender: "F", agegroup: "Open", rank: 4, name: "Becca Ades", time: "1:00:44", race: "Broad Street Run", date: "Apr 2023" , surface: "" },
+            { distance: "10M", gender: "F", agegroup: "Open", rank: 5, name: "Nicole Quilliam", time: "1:01:22", race: "Bronx", date: "Sep 2018" , surface: "" },
+            { distance: "10M", gender: "F", agegroup: "Open", rank: 6, name: "Danielle Aspitz", time: "1:01:18", race: "Broad Street Run", date: "May 2025" , surface: "" },
+            { distance: "10M", gender: "F", agegroup: "Open", rank: 7, name: "Kalli White", time: "1:01:27", race: "Bronx", date: "Sep 2016" , surface: "" },
+            { distance: "10M", gender: "F", agegroup: "Open", rank: 8, name: "Nicolette St Lawrence", time: "1:01:37", race: "Bronx", date: "Sep 2016" , surface: "" },
+            { distance: "10M", gender: "F", agegroup: "Open", rank: 9, name: "Lilly Wolfson", time: "1:01:50", race: "Bronx", date: "Sep 2018" , surface: "" },
+            { distance: "10M", gender: "F", agegroup: "Open", rank: 10, name: "Anna Hope Emerson", time: "1:02:05", race: "Bronx", date: "Sep 2023" , surface: "" },
+            { distance: "Half Marathon", gender: "F", agegroup: "Open", rank: 1, name: "Grace Heymsfield", time: "1:16:29", race: "Brooklyn Half", date: "May 2025" , surface: "" },
+            { distance: "Half Marathon", gender: "F", agegroup: "Open", rank: 2, name: "Lauren Perkins", time: "1:16:59", race: "Brooklyn", date: "May 2018" , surface: "" },
+            { distance: "Half Marathon", gender: "F", agegroup: "Open", rank: 3, name: "Casey Nelson", time: "1:18:25", race: "Project 13.1", date: "March 2025" , surface: "" },
+            { distance: "Half Marathon", gender: "F", agegroup: "Open", rank: 4, name: "Gabby Tofig", time: "1:18:36", race: "Staten Island", date: "Oct 2022" , surface: "" },
+            { distance: "Half Marathon", gender: "F", agegroup: "Open", rank: 5, name: "Angela Ortiz", time: "1:19:21", race: "NYC", date: "Mar 2018" , surface: "" },
+            { distance: "Half Marathon", gender: "F", agegroup: "Open", rank: 6, name: "Phoebe Ward", time: "1:19:50", race: "Brooklyn Half", date: "May 2025" , surface: "" },
+            { distance: "Half Marathon", gender: "F", agegroup: "Open", rank: 7, name: "Nicolette St Lawrence", time: "1:19:52", race: "Philadelphia", date: "Nov 2018" , surface: "" },
+            { distance: "Half Marathon", gender: "F", agegroup: "Open", rank: 8, name: "Teresa McWalters", time: "1:20:21", race: "Brooklyn", date: "May 2014" , surface: "" },
+            { distance: "Half Marathon", gender: "F", agegroup: "Open", rank: 9, name: "Grace Heymsfield", time: "1:20:36", race: "NYC", date: "Mar 2022" , surface: "" },
+            { distance: "Half Marathon", gender: "F", agegroup: "Open", rank: 10, name: "Danielle Aspitz", time: "1:20:49", race: "Philadelphia", date: "Nov 2024" , surface: "" },
+            { distance: "Marathon", gender: "F", agegroup: "Open", rank: 1, name: "Angela Ortiz", time: "2:41:32", race: "New York", date: "Nov 2018" , surface: "" },
+            { distance: "Marathon", gender: "F", agegroup: "Open", rank: 2, name: "Lauren Perkins", time: "2:42:55", race: "Chicago", date: "Oct 2018" , surface: "" },
+            { distance: "Marathon", gender: "F", agegroup: "Open", rank: 3, name: "Gabby Tofig", time: "2:45:32", race: "Philadelphia", date: "Nov 2021" , surface: "" },
+            { distance: "Marathon", gender: "F", agegroup: "Open", rank: 4, name: "Marie Barnett", time: "2:52:03", race: "Chicago", date: "Oct 2017" , surface: "" },
+            { distance: "Marathon", gender: "F", agegroup: "Open", rank: 5, name: "Danielle Aspitz", time: "2:52:16", race: "Philadelphia", date: "Nov 2023" , surface: "" },
+            { distance: "Marathon", gender: "F", agegroup: "Open", rank: 6, name: "Nicole Quilliam", time: "2:55:23", race: "New York", date: "Nov 2018" , surface: "" },
+            { distance: "Marathon", gender: "F", agegroup: "Open", rank: 7, name: "Laura Coogan", time: "2:55:51", race: "Chicago", date: "Oct 2016" , surface: "" },
+            { distance: "Marathon", gender: "F", agegroup: "Open", rank: 8, name: "Becca Ades", time: "2:56:08", race: "Chicago", date: "Oct 2018" , surface: "" },
+            { distance: "Marathon", gender: "F", agegroup: "Open", rank: 9, name: "Grace Heymsworth", time: "2:56:17", race: "New York", date: "Nov 2023" , surface: "" },
+            { distance: "Marathon", gender: "F", agegroup: "Open", rank: 10, name: "Alyssa Taylor", time: "2:56:51", race: "New York", date: "Nov 2024" , surface: "" },
+            { distance: "NY Marathon", gender: "F", agegroup: "Open", rank: 1, name: "Angela Ortiz", time: "2:41:32", race: "New York", date: "Nov 2018" , surface: "" },
+            { distance: "NY Marathon", gender: "F", agegroup: "Open", rank: 2, name: "Nicole Quilliam", time: "2:55:23", race: "New York", date: "Nov 2018" , surface: "" },
+            { distance: "NY Marathon", gender: "F", agegroup: "Open", rank: 3, name: "Grace Heymsfield", time: "2:56:17", race: "New York", date: "Nov 2023" , surface: "" },
+            { distance: "NY Marathon", gender: "F", agegroup: "Open", rank: 4, name: "Alyssa Taylor", time: "2:56:51", race: "New York", date: "Nov 2024" , surface: "" },
+            { distance: "NY Marathon", gender: "F", agegroup: "Open", rank: 5, name: "Taeya Konishi Schogel", time: "2:57:23", race: "New York", date: "Nov 2023" , surface: "" },
+            { distance: "NY Marathon", gender: "F", agegroup: "Open", rank: 6, name: "Kelsey Luoma", time: "2:57:27", race: "New York", date: "Nov 2018" , surface: "" },
+            { distance: "NY Marathon", gender: "F", agegroup: "Open", rank: 7, name: "Gabby Tofig", time: "2:58:07", race: "New York", date: "Nov 2019" , surface: "" },
+            { distance: "NY Marathon", gender: "F", agegroup: "Open", rank: 8, name: "Kalliope White", time: "2:58:11", race: "New York", date: "Nov 2016" , surface: "" },
+            { distance: "NY Marathon", gender: "F", agegroup: "Open", rank: 9, name: "Anna Hope Emerson", time: "2:58:31", race: "New York", date: "Nov 2023" , surface: "" },
+            { distance: "NY Marathon", gender: "F", agegroup: "Open", rank: 10, name: "Meghan Kilkenny", time: "2:58:57", race: "New York", date: "Nov 2023" , surface: "" },
+            { distance: "Distance Medley Relay", gender: "F", agegroup: "Open", rank: 1, name: "Angela Ortiz, Annick Lamar, Becky Schaumberg, Erica Jackey", time: "12:12", race: "111th Milrose Games", date: "Feb 2018" , surface: "" },
+            { distance: "Distance Medley Relay", gender: "F", agegroup: "Open", rank: 2, name: "Shanna Heaney, Tara Merigan, Susie O Flynn, Danielle Aspitz", time: "12:24", race: "117th Milrose Games", date: "Feb 2025" , surface: "" },
+            { distance: "Distance Medley Relay", gender: "F", agegroup: "Open", rank: 3, name: "Sayo Yamagata, Kate Maxwell, Becky Schaumberg, Sam Snukis", time: "12:32", race: "109th Milrose Games", date: "Feb 2016" , surface: "" },
+            { distance: "Distance Medley Relay", gender: "F", agegroup: "Open", rank: 4, name: "Lilly Wolfson, Katie Howley, Becky Schaumberg, Lauren Perkins", time: "12:36", race: "110th Milrose Games", date: "Feb 2017" , surface: "" },
+            { distance: "Distance Medley Relay", gender: "F", agegroup: "Open", rank: 5, name: "Lilly Wolfson, Kate Maxwell, Sam Snukis, Sayo Yamagata", time: "12:46", race: "Tuesday Night Speed Series", date: "Jul 2013" , surface: "" },
+            { distance: "Distance Medley Relay", gender: "F", agegroup: "Open", rank: 6, name: "Lauren Perkins, Nicolette St Lawrence, Kalli White, Angela Ortiz", time: "13:12", race: "Tuesday Night Speed Series", date: "Jul 2016" , surface: "" },
+            { distance: "Mile", gender: "X", agegroup: "Open", rank: 1, name: "Jack Marley-Payne", time: "0:05:03", race: "Fifth Ave Mile", date: "Sep 2023" , surface: "" },
+            { distance: "5K", gender: "X", agegroup: "Open", rank: 1, name: "Jack Marley-Payne", time: "0:18:32", race: "Wash Heights", date: "Mar 2024" , surface: "" },
+            { distance: "5K", gender: "X", agegroup: "Open", rank: 2, name: "Ej Baker", time: "0:25:44", race: "Brooklyn", date: "Jul 2023" , surface: "" },
+            { distance: "5K", gender: "X", agegroup: "Open", rank: 3, name: "Jordan Pinneke", time: "0:26:12", race: "Wash Heights", date: "Mar 2022" , surface: "" },
+            { distance: "4M", gender: "X", agegroup: "Open", rank: 1, name: "Jack Marley-Payne", time: "0:24:38", race: "Race for the kids", date: "Apr 2023" , surface: "" },
+            { distance: "4M", gender: "X", agegroup: "Open", rank: 2, name: "Jordan Pinneke", time: "0:34:11", race: "Al Gordon", date: "Feb 2022" , surface: "" },
+            { distance: "5M", gender: "X", agegroup: "Open", rank: 1, name: "Jack Marley-Payne", time: "0:35:55", race: "Team Champs", date: "Jul 2022" , surface: "" },
+            { distance: "10K", gender: "X", agegroup: "Open", rank: 1, name: "Jack Marley-Payne", time: "0:39:05", race: "Joe Kleinerman", date: "Jan 2024" , surface: "" },
+            { distance: "15K", gender: "X", agegroup: "Open", rank: 1, name: "Jack Marley-Payne", time: "1:00:54", race: "Ted Corbitt", date: "Dec 2024" , surface: "" },
+            { distance: "10M", gender: "X", agegroup: "Open", rank: 1, name: "Jack Marley-Payne", time: "1:04:30", race: "Bronx", date: "Sep 2023" , surface: "" },
+            { distance: "Half Marathon", gender: "X", agegroup: "Open", rank: 1, name: "Jack Marley-Payne", time: "1:24:35", race: "Brooklyn", date: "May 2024" , surface: "" },
+            { distance: "Half Marathon", gender: "X", agegroup: "Open", rank: 2, name: "Ej Baker", time: "1:53:41", race: "Staten Island", date: "Oct 2023" , surface: "" },
+            { distance: "Half Marathon", gender: "X", agegroup: "Open", rank: 3, name: "Kareena DeSilva", time: "2:18:25", race: "Staten Island", date: "Oct 2023" , surface: "" },
+            { distance: "Marathon", gender: "X", agegroup: "Open", rank: 1, name: "Jack Marley-Payne", time: "3:02:23", race: "Chicago", date: "Oct 2024" , surface: "" },
+            { distance: "NY Marathon", gender: "X", agegroup: "Open", rank: 1, name: "Jack Marley-Payne", time: "3:16:46", race: "New York", date: "Nov 2023" , surface: "" },
+            { distance: "Mile", gender: "M", agegroup: "40+", rank: 1, name: "Joseph Logan", time: "0:04:44", race: "Fifth Ave Mile", date: "Sep 2022" , surface: "" },
+            { distance: "Mile", gender: "M", agegroup: "40+", rank: 2, name: "Alex Walsh", time: "0:04:48", race: "Fifth Ave Mile", date: "Sep 2015" , surface: "" },
+            { distance: "Mile", gender: "M", agegroup: "40+", rank: 3, name: "Michael Essig", time: "0:04:52", race: "Fifth Ave Mile", date: "Sep 2010" , surface: "" },
+            { distance: "Mile", gender: "M", agegroup: "40+", rank: 4, name: "Logan Yu", time: "0:04:58", race: "Fifth Ave Mile", date: "Sep 2024" , surface: "" },
+            { distance: "Mile", gender: "M", agegroup: "40+", rank: 5, name: "Stephen Tranter", time: "0:04:59", race: "Fifth Ave Mile", date: "Sep 2019" , surface: "" },
+            { distance: "Mile", gender: "M", agegroup: "40+", rank: 6, name: "Markus Randler", time: "0:05:00", race: "Fifth Ave Mile", date: "Sep 2013" , surface: "" },
+            { distance: "Mile", gender: "M", agegroup: "40+", rank: 7, name: "Elton Hassall", time: "0:05:02", race: "Fifth Ave Mile", date: "Sep 2016" , surface: "" },
+            { distance: "Mile", gender: "M", agegroup: "40+", rank: 8, name: "Arthur Dobelis", time: "0:05:02", race: "Fifth Ave Mile", date: "Sep 2022" , surface: "" },
+            { distance: "Mile", gender: "M", agegroup: "40+", rank: 9, name: "Seth Frader-Thompson", time: "0:05:03", race: "Fifth Ave Mile", date: "Sep 2023" , surface: "" },
+            { distance: "Mile", gender: "M", agegroup: "40+", rank: 10, name: "Evan Gregory", time: "0:05:04", race: "Fifth Ave Mile", date: "Sep 2024" , surface: "" },
+            { distance: "3K", gender: "M", agegroup: "40+", rank: 1, name: "Seth Frader-Thompson", time: "0:10:05", race: "Night at the Races", date: "Jan 2025" , surface: "" },
+            { distance: "5K", gender: "M", agegroup: "40+", rank: 1, name: "Jim Iseman", time: "0:16:17", race: "East River", date: "Apr 2021" , surface: "" },
+            { distance: "5K", gender: "M", agegroup: "40+", rank: 2, name: "Pablo Kohan", time: "0:16:21", race: "Wash Heights", date: "May 2023" , surface: "" },
+            { distance: "5K", gender: "M", agegroup: "40+", rank: 3, name: "Justin Parker", time: "0:16:34", race: "East River", date: "Oct 2019" , surface: "" },
+            { distance: "5K", gender: "M", agegroup: "40+", rank: 4, name: "Alex Walsh", time: "0:16:48", race: "Wash Heights", date: "Mar 2017" , surface: "" },
+            { distance: "5K", gender: "M", agegroup: "40+", rank: 5, name: "Joseph Logan", time: "0:16:52", race: "East River", date: "Apr 2021" , surface: "" },
+            { distance: "5K", gender: "M", agegroup: "40+", rank: 6, name: "Stephen Tranter", time: "0:17:01", race: "East River", date: "Oct 2019" , surface: "" },
+            { distance: "5K", gender: "M", agegroup: "40+", rank: 7, name: "James Chu", time: "0:17:07", race: "Dash to the Finish", date: "Nov 2018" , surface: "" },
+            { distance: "5K", gender: "M", agegroup: "40+", rank: 8, name: "Drew Reynolds", time: "0:17:20", race: "Wash Heights", date: "Mar 2018" , surface: "" },
+            { distance: "5K", gender: "M", agegroup: "40+", rank: 9, name: "Seth Kean", time: "0:17:25", race: "Wash Heights", date: "Mar 2015" , surface: "" },
+            { distance: "5K", gender: "M", agegroup: "40+", rank: 10, name: "Steven Fahmie", time: "0:17:28", race: "Wash Heights", date: "Mar 2017" , surface: "" },
+            { distance: "4M", gender: "M", agegroup: "40+", rank: 1, name: "Alex Walsh", time: "0:22:00", race: "Retro Run", date: "Jun 2015" , surface: "" },
+            { distance: "4M", gender: "M", agegroup: "40+", rank: 2, name: "Joseph Logan", time: "0:22:10", race: "Race for the kids", date: "Apr 2022" , surface: "" },
+            { distance: "4M", gender: "M", agegroup: "40+", rank: 3, name: "Ciaran O'Donovan", time: "0:22:22", race: "Al Gordon", date: "Feb 2025" , surface: "" },
+            { distance: "4M", gender: "M", agegroup: "40+", rank: 4, name: "Stephen Tranter", time: "0:22:22", race: "Al Gordon", date: "Feb 2020" , surface: "" },
+            { distance: "4M", gender: "M", agegroup: "40+", rank: 5, name: "James Chu", time: "0:22:22", race: "Race to Deliver", date: "Nov 2018" , surface: "" },
+            { distance: "4M", gender: "M", agegroup: "40+", rank: 6, name: "Markus Randler", time: "0:22:36", race: "Autism Speaks", date: "Sep 2013" , surface: "" },
+            { distance: "4M", gender: "M", agegroup: "40+", rank: 7, name: "Steven Fahmie", time: "0:22:41", race: "Gridiron", date: "Feb 2017" , surface: "" },
+            { distance: "4M", gender: "M", agegroup: "40+", rank: 8, name: "Joe Chan", time: "0:22:52", race: "Al Gordon", date: "Feb 2019" , surface: "" },
+            { distance: "4M", gender: "M", agegroup: "40+", rank: 9, name: "Elton Hassall", time: "0:23:05", race: "Run As One", date: "Apr 2018" , surface: "" },
+            { distance: "4M", gender: "M", agegroup: "40+", rank: 10, name: "Derrie Davis", time: "0:23:09", race: "Al Gordon", date: "Feb 2012" , surface: "" },
+            { distance: "5M", gender: "M", agegroup: "40+", rank: 1, name: "Karl Paranya", time: "0:26:41", race: "Team Champs", date: "Aug 2015" , surface: "" },
+            { distance: "5M", gender: "M", agegroup: "40+", rank: 2, name: "Diego Vanegas", time: "0:27:29", race: "Team Champs", date: "Aug 2017" , surface: "" },
+            { distance: "5M", gender: "M", agegroup: "40+", rank: 3, name: "Alex Walsh", time: "0:28:00", race: "Team Champs", date: "Aug 2015" , surface: "" },
+            { distance: "5M", gender: "M", agegroup: "40+", rank: 4, name: "Markus Randler", time: "0:28:30", race: "Join the Voices", date: "Dec 2012" , surface: "" },
+            { distance: "5M", gender: "M", agegroup: "40+", rank: 5, name: "Stephen Tranter", time: "0:28:36", race: "Pride Run", date: "Jun 2019" , surface: "" },
+            { distance: "5M", gender: "M", agegroup: "40+", rank: 6, name: "Drew Reynolds", time: "0:28:41", race: "Team Champs", date: "Jul 2018" , surface: "" },
+            { distance: "5M", gender: "M", agegroup: "40+", rank: 7, name: "Joseph Logan", time: "0:28:45", race: "Team Champs", date: "Jul 2023" , surface: "" },
+            { distance: "5M", gender: "M", agegroup: "40+", rank: 8, name: "Ciaran O'Donovan", time: "0:29:13", race: "Team Champs", date: "Jul 2025" , surface: "" },
+            { distance: "5M", gender: "M", agegroup: "40+", rank: 9, name: "Steven Fahmie", time: "0:29:13", race: "Team Champs", date: "Jul 2019" , surface: "" },
+            { distance: "5M", gender: "M", agegroup: "40+", rank: 10, name: "Seth Kean", time: "0:29:29", race: "Pride Run", date: "Jun 2015" , surface: "" },
+            { distance: "10K", gender: "M", agegroup: "40+", rank: 1, name: "Diego Vanegas", time: "0:34:23", race: "Shelter Island", date: "Jun 2016" , surface: "" },
+            { distance: "10K", gender: "M", agegroup: "40+", rank: 2, name: "Alex Walsh", time: "0:34:53", race: "Healthy Kidney", date: "Apr 2017" , surface: "" },
+            { distance: "10K", gender: "M", agegroup: "40+", rank: 3, name: "Drew Reynolds", time: "0:34:54", race: "Healthy Kidney", date: "Apr 2018" , surface: "" },
+            { distance: "10K", gender: "M", agegroup: "40+", rank: 4, name: "Steven Fahmie", time: "0:36:04", race: "Healthy Kidney", date: "Apr 2017" , surface: "" },
+            { distance: "10K", gender: "M", agegroup: "40+", rank: 5, name: "Joseph Logan", time: "0:36:14", race: "Cow Harbor", date: "Sep 2023" , surface: "" },
+            { distance: "10K", gender: "M", agegroup: "40+", rank: 6, name: "Derrie Davis", time: "0:36:19", race: "Scotland Run", date: "Apr 2012" , surface: "" },
+            { distance: "10K", gender: "M", agegroup: "40+", rank: 7, name: "Markus Randler", time: "0:36:21", race: "Scotland Run", date: "Apr 2013" , surface: "" },
+            { distance: "10K", gender: "M", agegroup: "40+", rank: 8, name: "Joel Mandel", time: "0:36:43", race: "Queens", date: "Jun 2023" , surface: "" },
+            { distance: "10K", gender: "M", agegroup: "40+", rank: 9, name: "Seth Frader-Thompson", time: "0:36:45", race: "Degewo (Berlin)", date: "Oct 2024" , surface: "" },
+            { distance: "10K", gender: "M", agegroup: "40+", rank: 10, name: "Elton Hassall", time: "0:36:48", race: "Healthy Kidney", date: "Apr 2018" , surface: "" },
+            { distance: "15K", gender: "M", agegroup: "40+", rank: 1, name: "Diego Vanegas", time: "0:52:20", race: "Utica Boilermaker", date: "Jul 2016" , surface: "" },
+            { distance: "15K", gender: "M", agegroup: "40+", rank: 2, name: "Alex Walsh", time: "0:53:52", race: "Ted Corbitt", date: "Dec 2015" , surface: "" },
+            { distance: "15K", gender: "M", agegroup: "40+", rank: 3, name: "Markus Randler", time: "0:54:44", race: "Ted Corbitt", date: "Dec 2013" , surface: "" },
+            { distance: "15K", gender: "M", agegroup: "40+", rank: 4, name: "Drew Reynolds", time: "0:55:04", race: "Ted Corbitt", date: "Dec 2017" , surface: "" },
+            { distance: "15K", gender: "M", agegroup: "40+", rank: 5, name: "Joseph Logan", time: "0:55:27", race: "Ted Corbitt", date: "Dec 2022" , surface: "" },
+            { distance: "15K", gender: "M", agegroup: "40+", rank: 6, name: "Steven Fahmie", time: "0:55:32", race: "Ted Corbitt", date: "Dec 2018" , surface: "" },
+            { distance: "15K", gender: "M", agegroup: "40+", rank: 7, name: "Joe Chan", time: "0:55:56", race: "Ted Corbitt", date: "Dec 2018" , surface: "" },
+            { distance: "15K", gender: "M", agegroup: "40+", rank: 8, name: "Stephen Bonica", time: "0:56:29", race: "Ted Corbitt", date: "Dec 2018" , surface: "" },
+            { distance: "15K", gender: "M", agegroup: "40+", rank: 9, name: "Scott Keatley", time: "0:56:34", race: "Ted Corbitt", date: "Dec 2024" , surface: "" },
+            { distance: "15K", gender: "M", agegroup: "40+", rank: 10, name: "Stephen Stowe", time: "0:57:18", race: "Ted Corbitt", date: "Dec 2016" , surface: "" },
+            { distance: "10M", gender: "M", agegroup: "40+", rank: 1, name: "Alex Walsh", time: "0:56:25", race: "Bronx", date: "Sep 2015" , surface: "" },
+            { distance: "10M", gender: "M", agegroup: "40+", rank: 2, name: "Drew Reynolds", time: "0:57:45", race: "Bronx", date: "Sep 2019" , surface: "" },
+            { distance: "10M", gender: "M", agegroup: "40+", rank: 3, name: "Shane Clarke", time: "0:59:13", race: "Blue Point", date: "Jan 2020" , surface: "" },
+            { distance: "10M", gender: "M", agegroup: "40+", rank: 4, name: "Miguel Rivera", time: "0:59:21", race: "Bronx", date: "Sep 2023" , surface: "" },
+            { distance: "10M", gender: "M", agegroup: "40+", rank: 5, name: "Steven Fahmie", time: "1:00:30", race: "Bronx", date: "Sep 2019" , surface: "" },
+            { distance: "10M", gender: "M", agegroup: "40+", rank: 6, name: "Joseph Logan", time: "1:01:10", race: "Bronx", date: "Sep 2022" , surface: "" },
+            { distance: "10M", gender: "M", agegroup: "40+", rank: 7, name: "Stephen Tranter", time: "1:01:18", race: "Bronx", date: "Sep 2022" , surface: "" },
+            { distance: "10M", gender: "M", agegroup: "40+", rank: 8, name: "Seth Kean", time: "1:01:30", race: "Bronx", date: "Sep 2018" , surface: "" },
+            { distance: "10M", gender: "M", agegroup: "40+", rank: 9, name: "Masamichi Udagawa", time: "1:02:00", race: "Bronx", date: "Sep 2023" , surface: "" },
+            { distance: "10M", gender: "M", agegroup: "40+", rank: 10, name: "Joe Chan", time: "1:02:20", race: "Bronx", date: "Sep 2015" , surface: "" },
+            { distance: "Half Marathon", gender: "M", agegroup: "40+", rank: 1, name: "Pablo Kohan", time: "1:12:55", race: "Brooklyn", date: "May 2024" , surface: "" },
+            { distance: "Half Marathon", gender: "M", agegroup: "40+", rank: 2, name: "Alex Walsh", time: "1:14:22", race: "Staten Island", date: "Oct 2016" , surface: "" },
+            { distance: "Half Marathon", gender: "M", agegroup: "40+", rank: 3, name: "Diego Vanegas", time: "1:14:30", race: "Frozen Bonsai", date: "Dec 2015" , surface: "" },
+            { distance: "Half Marathon", gender: "M", agegroup: "40+", rank: 4, name: "Drew Reynolds", time: "1:16:04", race: "Brooklyn", date: "May 2018" , surface: "" },
+            { distance: "Half Marathon", gender: "M", agegroup: "40+", rank: 5, name: "Ben Leese", time: "1:16:10", race: "Brooklyn Half", date: "May 2025" , surface: "" },
+            { distance: "Half Marathon", gender: "M", agegroup: "40+", rank: 6, name: "Derrie Davis", time: "1:16:57", race: "Staten Island", date: "Oct 2012" , surface: "" },
+            { distance: "Half Marathon", gender: "M", agegroup: "40+", rank: 7, name: "Ethan Pond", time: "1:17:39", race: "Brooklyn", date: "May 2024" , surface: "" },
+            { distance: "Half Marathon", gender: "M", agegroup: "40+", rank: 8, name: "James Chu", time: "1:18:30", race: "Staten Island", date: "Oct 2018" , surface: "" },
+            { distance: "Half Marathon", gender: "M", agegroup: "40+", rank: 9, name: "Justin Mitchell", time: "1:18:34", race: "Brooklyn", date: "May 2017" , surface: "" },
+            { distance: "Half Marathon", gender: "M", agegroup: "40+", rank: 10, name: "Christian Zingsem", time: "1:18:35", race: "NYC", date: "Mar 2023" , surface: "" },
+            { distance: "Marathon", gender: "M", agegroup: "40+", rank: 1, name: "Pablo Kohan", time: "2:28:42", race: "Philadelphia", date: "Nov 2021" , surface: "" },
+            { distance: "Marathon", gender: "M", agegroup: "40+", rank: 2, name: "Alex Walsh", time: "2:39:01", race: "New York", date: "Nov 2016" , surface: "" },
+            { distance: "Marathon", gender: "M", agegroup: "40+", rank: 3, name: "Derrie Davis", time: "2:43:05", race: "New York", date: "Nov 2011" , surface: "" },
+            { distance: "Marathon", gender: "M", agegroup: "40+", rank: 4, name: "Drew Reynolds", time: "2:45:09", race: "Chicago", date: "Oct 2019" , surface: "" },
+            { distance: "Marathon", gender: "M", agegroup: "40+", rank: 5, name: "Joseph Logan", time: "2:45:37", race: "CIM", date: "Dec 2023" , surface: "" },
+            { distance: "Marathon", gender: "M", agegroup: "40+", rank: 6, name: "Seth Frader-Thompson", time: "2:47:16", race: "Indianapolis", date: "Nov 2024" , surface: "" },
+            { distance: "Marathon", gender: "M", agegroup: "40+", rank: 7, name: "Markus Randler", time: "2:47:46", race: "New York", date: "Nov 2013" , surface: "" },
+            { distance: "Marathon", gender: "M", agegroup: "40+", rank: 8, name: "Joe Chan", time: "2:48:41", race: "Rotterdam", date: "Apr 2022" , surface: "" },
+            { distance: "Marathon", gender: "M", agegroup: "40+", rank: 9, name: "Stephen Bonica", time: "2:54:22", race: "Harrisburg", date: "Nov 2018" , surface: "" },
+            { distance: "Marathon", gender: "M", agegroup: "40+", rank: 10, name: "Gregg Baldinger", time: "2:54:29", race: "CIM", date: "Dec 2019" , surface: "" },
+            { distance: "NY Marathon", gender: "M", agegroup: "40+", rank: 1, name: "Alexander Walsh", time: "2:39:01", race: "New York", date: "Nov 2016" , surface: "" },
+            { distance: "NY Marathon", gender: "M", agegroup: "40+", rank: 2, name: "Derrie Davis", time: "2:43:05", race: "New York", date: "Nov 2011" , surface: "" },
+            { distance: "NY Marathon", gender: "M", agegroup: "40+", rank: 3, name: "Markus Randler", time: "2:47:46", race: "New York", date: "Nov 2013" , surface: "" },
+            { distance: "NY Marathon", gender: "M", agegroup: "40+", rank: 4, name: "Drew Reynolds", time: "2:52:52", race: "New York", date: "Nov 2017" , surface: "" },
+            { distance: "NY Marathon", gender: "M", agegroup: "40+", rank: 5, name: "Ethan Pond", time: "2:54:44", race: "New York", date: "Nov 2024" , surface: "" },
+            { distance: "NY Marathon", gender: "M", agegroup: "40+", rank: 6, name: "Gregg Baldinger", time: "2:55:52", race: "New York", date: "Nov 2019" , surface: "" },
+            { distance: "NY Marathon", gender: "M", agegroup: "40+", rank: 7, name: "Joe Chan", time: "2:56:09", race: "New York", date: "Nov 2015" , surface: "" },
+            { distance: "NY Marathon", gender: "M", agegroup: "40+", rank: 8, name: "Lanie Van Heerden", time: "2:56:28", race: "New York", date: "Nov 2024" , surface: "" },
+            { distance: "NY Marathon", gender: "M", agegroup: "40+", rank: 9, name: "Alun Williams", time: "2:56:39", race: "New York", date: "Nov 2016" , surface: "" },
+            { distance: "NY Marathon", gender: "M", agegroup: "40+", rank: 10, name: "Stephen Tranter", time: "2:56:41", race: "New York", date: "Nov 2022" , surface: "" },
+            { distance: "Mile", gender: "F", agegroup: "40+", rank: 1, name: "Taeya Konishi Schogel", time: "0:05:23", race: "Fifth Ave Mile", date: "Sep 2023" , surface: "" },
+            { distance: "Mile", gender: "F", agegroup: "40+", rank: 2, name: "Sarah Trigg", time: "0:05:39", race: "Fifth Ave Mile", date: "Sep 2023" , surface: "" },
+            { distance: "Mile", gender: "F", agegroup: "40+", rank: 3, name: "Alena Alasheeva", time: "0:05:42", race: "Fifth Ave Mile", date: "Sep 2021" , surface: "" },
+            { distance: "Mile", gender: "F", agegroup: "40+", rank: 4, name: "Becca Ades", time: "0:05:43", race: "Night At the Races", date: "Dec 2024" , surface: "" },
+            { distance: "Mile", gender: "F", agegroup: "40+", rank: 5, name: "Melissa Funk Weller", time: "0:06:02", race: "Fifth Ave Mile", date: "Sep 2023" , surface: "" },
+            { distance: "Mile", gender: "F", agegroup: "40+", rank: 6, name: "Elizabeth Shea", time: "0:06:09", race: "Fifth Ave Mile", date: "Sep 2021" , surface: "" },
+            { distance: "Mile", gender: "F", agegroup: "40+", rank: 7, name: "Christina Velez", time: "0:06:11", race: "Fifth Ave Mile", date: "Sep 2019" , surface: "" },
+            { distance: "Mile", gender: "F", agegroup: "40+", rank: 8, name: "Juny Francois", time: "0:06:14", race: "Fifth Ave Mile", date: "Sep 2012" , surface: "" },
+            { distance: "Mile", gender: "F", agegroup: "40+", rank: 9, name: "Natalie Gleed", time: "0:06:15", race: "Fifth Ave Mile", date: "Sep 2019" , surface: "" },
+            { distance: "Mile", gender: "F", agegroup: "40+", rank: 10, name: "Masha Portiansky", time: "0:06:15", race: "Fifth Ave Mile", date: "Sep 2019" , surface: "" },
+            { distance: "3K", gender: "F", agegroup: "40+", rank: 1, name: "Becca Ades", time: "0:10:56", race: "Night At the Races", date: "Jan 2025" , surface: "" },
+            { distance: "3K", gender: "F", agegroup: "40+", rank: 2, name: "Sarah Trigg", time: "0:11:13", race: "Night At the Races", date: "Jan 2025" , surface: "" },
+            { distance: "5K", gender: "F", agegroup: "40+", rank: 1, name: "Becca Ades", time: "0:18:37", race: "Mindful 5k", date: "May 2025" , surface: "" },
+            { distance: "5K", gender: "F", agegroup: "40+", rank: 2, name: "Taeya Konishi Schogel", time: "0:18:48", race: "Wash Heights", date: "Mar 2024" , surface: "" },
+            { distance: "5K", gender: "F", agegroup: "40+", rank: 3, name: "Sarah Trigg", time: "0:19:21", race: "Night at the Races", date: "Jan 2024" , surface: "" },
+            { distance: "5K", gender: "F", agegroup: "40+", rank: 4, name: "Beth Masterson", time: "0:19:22", race: "Sprint for our Schools", date: "May 2023" , surface: "" },
+            { distance: "5K", gender: "F", agegroup: "40+", rank: 5, name: "Alena Alasheeva", time: "0:19:41", race: "Twilight", date: "Aug 2021" , surface: "" },
+            { distance: "5K", gender: "F", agegroup: "40+", rank: 6, name: "Emma Raub", time: "0:19:51", race: "Percy Sutton", date: "Aug 2023" , surface: "" },
+            { distance: "5K", gender: "F", agegroup: "40+", rank: 7, name: "Elodie Pinot", time: "0:20:08", race: "Wash Heights", date: "Mar 2023" , surface: "" },
+            { distance: "5K", gender: "F", agegroup: "40+", rank: 8, name: "Miriam Beyer", time: "0:20:58", race: "BAA", date: "Apr 2019" , surface: "" },
+            { distance: "5K", gender: "F", agegroup: "40+", rank: 9, name: "Melissa Funk Weller", time: "0:21:16", race: "Wash Heights", date: "Mar 2024" , surface: "" },
+            { distance: "5K", gender: "F", agegroup: "40+", rank: 10, name: "Edel Clarke", time: "0:21:17", race: "Wash Heights", date: "Mar 2022" , surface: "" },
+            { distance: "4M", gender: "F", agegroup: "40+", rank: 1, name: "Taeya Konishi Schogel", time: "0:24:34", race: "Run As One", date: "Apr 2022" , surface: "" },
+            { distance: "4M", gender: "F", agegroup: "40+", rank: 2, name: "Becca Ades", time: "0:24:46", race: "Run As One", date: "Apr 2025" , surface: "" },
+            { distance: "4M", gender: "F", agegroup: "40+", rank: 3, name: "Sarah Trigg", time: "0:25:22", race: "Run As One", date: "Apr 2025" , surface: "" },
+            { distance: "4M", gender: "F", agegroup: "40+", rank: 4, name: "Emma Raub", time: "0:25:25", race: "Race for the kids", date: "Apr 2022" , surface: "" },
+            { distance: "4M", gender: "F", agegroup: "40+", rank: 5, name: "Elodie Pinot", time: "0:25:54", race: "Run As One", date: "Apr 2025" , surface: "" },
+            { distance: "4M", gender: "F", agegroup: "40+", rank: 6, name: "Pamela Hunt", time: "0:26:18", race: "Run As One", date: "Apr 2025" , surface: "" },
+            { distance: "4M", gender: "F", agegroup: "40+", rank: 7, name: "Alena Alasheeva", time: "0:26:23", race: "Race for the kids", date: "Apr 2022" , surface: "" },
+            { distance: "4M", gender: "F", agegroup: "40+", rank: 8, name: "Miriam Beyer", time: "0:27:29", race: "Run to Breathe", date: "Apr 2019" , surface: "" },
+            { distance: "4M", gender: "F", agegroup: "40+", rank: 9, name: "Jessica Boucher", time: "0:27:34", race: "Al Gordon", date: "Feb 2017" , surface: "" },
+            { distance: "4M", gender: "F", agegroup: "40+", rank: 10, name: "Caroline McNeill", time: "0:27:36", race: "Night at the Races", date: "Jan 2020" , surface: "" },
+            { distance: "5M", gender: "F", agegroup: "40+", rank: 1, name: "Taeya Konishi Schogel", time: "0:31:23", race: "NYPD vs FDNY", date: "Apr 2024" , surface: "" },
+            { distance: "5M", gender: "F", agegroup: "40+", rank: 2, name: "Becca Ades", time: "0:31:46", race: "Team Champs", date: "Jul 2025" , surface: "" },
+            { distance: "5M", gender: "F", agegroup: "40+", rank: 3, name: "Sarah Trigg", time: "0:32:09", race: "Team Champs", date: "Jul 2025" , surface: "" },
+            { distance: "5M", gender: "F", agegroup: "40+", rank: 4, name: "Emma Raub", time: "0:32:20", race: "Team Champs", date: "Jul 2022" , surface: "" },
+            { distance: "5M", gender: "F", agegroup: "40+", rank: 5, name: "Elodie Pinot", time: "0:32:49", race: "Team Champs", date: "Jul 2023" , surface: "" },
+            { distance: "5M", gender: "F", agegroup: "40+", rank: 6, name: "Alena Alasheeva", time: "0:33:26", race: "Team Champs", date: "Jul 2022" , surface: "" },
+            { distance: "5M", gender: "F", agegroup: "40+", rank: 7, name: "Pamela Hunt", time: "0:33:33", race: "Team Champs", date: "Jul 2025" , surface: "" },
+            { distance: "5M", gender: "F", agegroup: "40+", rank: 8, name: "Miriam Beyer", time: "0:35:35", race: "Italy Run", date: "Jun 2019" , surface: "" },
+            { distance: "5M", gender: "F", agegroup: "40+", rank: 9, name: "Sue Walsh", time: "0:35:43", race: "Team Champs", date: "Jul 2022" , surface: "" },
+            { distance: "5M", gender: "F", agegroup: "40+", rank: 10, name: "Angela Hiner", time: "0:35:54", race: "Team Champs", date: "Jul 2024" , surface: "" },
+            { distance: "10K", gender: "F", agegroup: "40+", rank: 1, name: "Taeya Konishi Schogel", time: "0:38:16", race: "Queens", date: "Jun 2024" , surface: "" },
+            { distance: "10K", gender: "F", agegroup: "40+", rank: 2, name: "Becca Ades", time: "0:39:37", race: "Crescent City 10k", date: "Apr 2025" , surface: "" },
+            { distance: "10K", gender: "F", agegroup: "40+", rank: 3, name: "Beth Masterson", time: "0:39:54", race: "Cherry Tree", date: "Apr 2024" , surface: "" },
+            { distance: "10K", gender: "F", agegroup: "40+", rank: 4, name: "Sarah Trigg", time: "0:40:11", race: "WMA World Championships", date: "Mar 2025" , surface: "" },
+            { distance: "10K", gender: "F", agegroup: "40+", rank: 5, name: "Emma Raub", time: "0:40:29", race: "Queens", date: "Jun 2022" , surface: "" },
+            { distance: "10K", gender: "F", agegroup: "40+", rank: 6, name: "Alena Alasheeva", time: "0:42:53", race: "Manhattan", date: "Feb 2024" , surface: "" },
+            { distance: "10K", gender: "F", agegroup: "40+", rank: 7, name: "Sigi Moeslinger", time: "0:43:37", race: "Queens", date: "Jun 2024" , surface: "" },
+            { distance: "10K", gender: "F", agegroup: "40+", rank: 8, name: "Caroline McNeill", time: "0:44:00", race: "Joe Kleinerman", date: "Jan 2020" , surface: "" },
+            { distance: "10K", gender: "F", agegroup: "40+", rank: 9, name: "Miriam Beyer", time: "0:44:48", race: "New York", date: "Jun 2017" , surface: "" },
+            { distance: "10K", gender: "F", agegroup: "40+", rank: 10, name: "Amanda Parmer", time: "0:45:18", race: "Queens", date: "Jun 2022" , surface: "" },
+            { distance: "15K", gender: "F", agegroup: "40+", rank: 1, name: "Taeya Konishi Schogel", time: "1:00:12", race: "Ted Corbitt", date: "Dec 2024" , surface: "" },
+            { distance: "15K", gender: "F", agegroup: "40+", rank: 2, name: "Beth Masterson", time: "1:02:01", race: "Ted Corbitt", date: "Dec 2024" , surface: "" },
+            { distance: "15K", gender: "F", agegroup: "40+", rank: 3, name: "Sarah Trigg", time: "1:02:21", race: "Ted Corbitt", date: "Dec 2024" , surface: "" },
+            { distance: "15K", gender: "F", agegroup: "40+", rank: 4, name: "Alena Alasheeva", time: "1:03:32", race: "Ted Corbitt", date: "Dec 2021" , surface: "" },
+            { distance: "15K", gender: "F", agegroup: "40+", rank: 5, name: "Deirdre Brill", time: "1:04:12", race: "Ted Corbitt", date: "Dec 2018" , surface: "" },
+            { distance: "15K", gender: "F", agegroup: "40+", rank: 6, name: "Caroline McNeill", time: "1:06:05", race: "Ted Corbitt", date: "Dec 2021" , surface: "" },
+            { distance: "15K", gender: "F", agegroup: "40+", rank: 7, name: "Miriam Beyer", time: "1:07:23", race: "Ted Corbitt", date: "Dec 2016" , surface: "" },
+            { distance: "15K", gender: "F", agegroup: "40+", rank: 8, name: "Jessica Boucher", time: "1:07:28", race: "Ted Corbitt", date: "Dec 2019" , surface: "" },
+            { distance: "15K", gender: "F", agegroup: "40+", rank: 9, name: "Sue Walsh", time: "1:07:59", race: "Ted Corbitt", date: "Dec 2021" , surface: "" },
+            { distance: "15K", gender: "F", agegroup: "40+", rank: 10, name: "Natalie Gleed", time: "1:08:05", race: "Ted Corbitt", date: "Dec 2018" , surface: "" },
+            { distance: "10M", gender: "F", agegroup: "40+", rank: 1, name: "Taeya Konishi Schogel", time: "1:02:38", race: "Bronx", date: "Sep 2023" , surface: "" },
+            { distance: "10M", gender: "F", agegroup: "40+", rank: 2, name: "Beth Masterson", time: "1:03:48", race: "Bronx", date: "Sep 2023" , surface: "" },
+            { distance: "10M", gender: "F", agegroup: "40+", rank: 3, name: "Sarah Trigg", time: "1:04:43", race: "Bronx", date: "Sep 2024" , surface: "" },
+            { distance: "10M", gender: "F", agegroup: "40+", rank: 4, name: "Emma Raub", time: "1:06:15", race: "Bronx", date: "Sep 2023" , surface: "" },
+            { distance: "10M", gender: "F", agegroup: "40+", rank: 5, name: "Becca Ades", time: "1:06:18", race: "Bronx", date: "Sep 2024" , surface: "" },
+            { distance: "10M", gender: "F", agegroup: "40+", rank: 6, name: "Elodie Pinot", time: "1:06:48", race: "Bronx", date: "Sep 2024" , surface: "" },
+            { distance: "10M", gender: "F", agegroup: "40+", rank: 7, name: "Alena Alasheeva", time: "1:07:09", race: "Bronx", date: "Sep 2021" , surface: "" },
+            { distance: "10M", gender: "F", agegroup: "40+", rank: 8, name: "Miriam Beyer", time: "1:09:51", race: "Bronx", date: "Sep 2016" , surface: "" },
+            { distance: "10M", gender: "F", agegroup: "40+", rank: 9, name: "Melissa Funk Waller", time: "1:10:52", race: "Bronx", date: "Sep 2023" , surface: "" },
+            { distance: "10M", gender: "F", agegroup: "40+", rank: 10, name: "Clementina Cracroft", time: "1:12:46", race: "Bronx", date: "Sep 2024" , surface: "" },
+            { distance: "Half Marathon", gender: "F", agegroup: "40+", rank: 1, name: "Taeya Konishi Schogel", time: "1:23:23", race: "NYC", date: "Mar 2024" , surface: "" },
+            { distance: "Half Marathon", gender: "F", agegroup: "40+", rank: 2, name: "Becca Ades", time: "1:24:31", race: "Brooklyn Half", date: "May 2025" , surface: "" },
+            { distance: "Half Marathon", gender: "F", agegroup: "40+", rank: 3, name: "Beth Masterson", time: "1:25:53", race: "Brooklyn Half", date: "May 2023" , surface: "" },
+            { distance: "Half Marathon", gender: "F", agegroup: "40+", rank: 4, name: "Elodie Pinot", time: "1:27:20", race: "New Jersey", date: "Apr 2023" , surface: "" },
+            { distance: "Half Marathon", gender: "F", agegroup: "40+", rank: 5, name: "Emma Raub", time: "1:27:40", race: "Brooklyn", date: "May 2022" , surface: "" },
+            { distance: "Half Marathon", gender: "F", agegroup: "40+", rank: 6, name: "Sarah Trigg", time: "1:27:52", race: "Project 13.1", date: "Mar 2025" , surface: "" },
+            { distance: "Half Marathon", gender: "F", agegroup: "40+", rank: 7, name: "Deirdre Brill", time: "1:28:59", race: "Philadelphia", date: "Nov 2018" , surface: "" },
+            { distance: "Half Marathon", gender: "F", agegroup: "40+", rank: 8, name: "Jessica Boucher", time: "1:31:43", race: "NYC", date: "Mar 2017" , surface: "" },
+            { distance: "Half Marathon", gender: "F", agegroup: "40+", rank: 9, name: "Caroline McNeill", time: "1:33:35", race: "Staten Island", date: "Oct 2019" , surface: "" },
+            { distance: "Half Marathon", gender: "F", agegroup: "40+", rank: 10, name: "Alena Alasheeva", time: "1:33:43", race: "Staten Island", date: "Oct 2023" , surface: "" },
+            { distance: "Marathon", gender: "F", agegroup: "40+", rank: 1, name: "Taeya Konishi Schogel", time: "2:57:19", race: "Berlin", date: "Sep 2024" , surface: "" },
+            { distance: "Marathon", gender: "F", agegroup: "40+", rank: 2, name: "Beth Masterson", time: "2:59:20", race: "Chicago", date: "Oct 2023" , surface: "" },
+            { distance: "Marathon", gender: "F", agegroup: "40+", rank: 3, name: "Sarah Trigg", time: "3:05:17", race: "New York", date: "Nov 2024" , surface: "" },
+            { distance: "Marathon", gender: "F", agegroup: "40+", rank: 4, name: "Elodie Pinot", time: "3:07:54", race: "New York", date: "Nov 2024" , surface: "" },
+            { distance: "Marathon", gender: "F", agegroup: "40+", rank: 5, name: "Emma Raub", time: "3:09:21", race: "Philadelphia", date: "Nov 2022" , surface: "" },
+            { distance: "Marathon", gender: "F", agegroup: "40+", rank: 6, name: "Alena Alasheeva", time: "3:14:04", race: "Philadelphia", date: "Nov 2021" , surface: "" },
+            { distance: "Marathon", gender: "F", agegroup: "40+", rank: 7, name: "Miriam Beyer", time: "3:15:59", race: "Chicago", date: "Oct 2019" , surface: "" },
+            { distance: "Marathon", gender: "F", agegroup: "40+", rank: 8, name: "Caroline McNeill", time: "3:16:13", race: "Boston", date: "Oct 2021" , surface: "" },
+            { distance: "Marathon", gender: "F", agegroup: "40+", rank: 9, name: "Edel Clarke", time: "3:22:57", race: "Boston", date: "Mar 2023" , surface: "" },
+            { distance: "Marathon", gender: "F", agegroup: "40+", rank: 10, name: "Jessica Boucher", time: "3:23:22", race: "New York", date: "Nov 2016" , surface: "" },
+            { distance: "NY Marathon", gender: "F", agegroup: "40+", rank: 1, name: "Taeya Konishi Schogel", time: "2:57:23", race: "New York", date: "Nov 2023" , surface: "" },
+            { distance: "NY Marathon", gender: "F", agegroup: "40+", rank: 2, name: "Sarah Trigg", time: "3:05:17", race: "New York", date: "Nov 2024" , surface: "" },
+            { distance: "NY Marathon", gender: "F", agegroup: "40+", rank: 3, name: "Elodie Pinot", time: "3:07:54", race: "New York", date: "Nov 2024" , surface: "" },
+            { distance: "NY Marathon", gender: "F", agegroup: "40+", rank: 4, name: "Beth Masterson", time: "3:08:02", race: "New York", date: "Nov 2023" , surface: "" },
+            { distance: "NY Marathon", gender: "F", agegroup: "40+", rank: 5, name: "Caroline McNeill", time: "3:18:08", race: "New York", date: "Nov 2021" , surface: "" },
+            { distance: "NY Marathon", gender: "F", agegroup: "40+", rank: 6, name: "Jessica Boucher", time: "3:23:22", race: "New York", date: "Nov 2016" , surface: "" },
+            { distance: "NY Marathon", gender: "F", agegroup: "40+", rank: 7, name: "Sigi Moeslinger", time: "3:28:29", race: "New York", date: "Nov 2024" , surface: "" },
+            { distance: "NY Marathon", gender: "F", agegroup: "40+", rank: 8, name: "Amanda Parmer", time: "3:30:14", race: "New York", date: "Nov 2022" , surface: "" },
+            { distance: "NY Marathon", gender: "F", agegroup: "40+", rank: 9, name: "Erin Russell", time: "3:31:44", race: "New York", date: "Nov 2024" , surface: "" },
+            { distance: "NY Marathon", gender: "F", agegroup: "40+", rank: 10, name: "Edel Clarke", time: "3:35:04", race: "New York", date: "Nov 2021" , surface: "" },
+            { distance: "Mile", gender: "M", agegroup: "50+", rank: 1, name: "Joseph Logan", time: "0:04:44", race: "Fifth Ave Mile", date: "Sep 2022" , surface: "" },
+            { distance: "Mile", gender: "M", agegroup: "50+", rank: 2, name: "Masamichi Udagawa", time: "0:05:05", race: "Fifth Ave Mile", date: "Sep 2022" , surface: "" },
+            { distance: "Mile", gender: "M", agegroup: "50+", rank: 3, name: "Steve Fahmie", time: "0:05:08", race: "Fifth Ave Mile", date: "Sep 2022" , surface: "" },
+            { distance: "Mile", gender: "M", agegroup: "50+", rank: 4, name: "Quinn Batson", time: "0:05:09", race: "Fifth Ave Mile", date: "Sep 2017" , surface: "" },
+            { distance: "Mile", gender: "M", agegroup: "50+", rank: 5, name: "Joe Chan", time: "0:05:11", race: "Fifth Ave Mile", date: "Sep 2024" , surface: "" },
+            { distance: "Mile", gender: "M", agegroup: "50+", rank: 6, name: "Alex Walsh", time: "0:05:12", race: "Fifth Ave Mile", date: "Sep 2024" , surface: "" },
+            { distance: "Mile", gender: "M", agegroup: "50+", rank: 7, name: "Michael Hill", time: "0:05:26", race: "Fifth Ave Mile", date: "Sep 2018" , surface: "" },
+            { distance: "Mile", gender: "M", agegroup: "50+", rank: 8, name: "Gregg Baldinger", time: "0:05:28", race: "Fifth Ave Mile", date: "Sep 2022" , surface: "" },
+            { distance: "Mile", gender: "M", agegroup: "50+", rank: 9, name: "Rod Garratt", time: "0:05:31", race: "Fifth Ave Mile", date: "Sep 2015" , surface: "" },
+            { distance: "Mile", gender: "M", agegroup: "50+", rank: 10, name: "Ken Allen", time: "0:05:33", race: "Fifth Ave Mile", date: "Sep 2022" , surface: "" },
+            { distance: "5K", gender: "M", agegroup: "50+", rank: 1, name: "Joseph Logan", time: "0:17:11", race: "Dash to the Finish", date: "Nov 2023" , surface: "" },
+            { distance: "5K", gender: "M", agegroup: "50+", rank: 2, name: "Masamichi Udagawa", time: "0:18:02", race: "Percy Sutton", date: "Aug 2022" , surface: "" },
+            { distance: "5K", gender: "M", agegroup: "50+", rank: 3, name: "Alex Walsh", time: "0:18:06", race: "Percy Sutton", date: "Aug 2024" , surface: "" },
+            { distance: "5K", gender: "M", agegroup: "50+", rank: 4, name: "Joe Chan", time: "0:18:07", race: "Percy Sutton", date: "Aug 2022" , surface: "" },
+            { distance: "5K", gender: "M", agegroup: "50+", rank: 5, name: "Steve Fahmie", time: "0:18:19", race: "Wash Heights", date: "Mar 2022" , surface: "" },
+            { distance: "5K", gender: "M", agegroup: "50+", rank: 6, name: "Quinn Batson", time: "0:18:26", race: "Percy Sutton", date: "Aug 2017" , surface: "" },
+            { distance: "5K", gender: "M", agegroup: "50+", rank: 7, name: "Drew Reynolds", time: "0:18:29", race: "Wash Heights", date: "Mar 2023" , surface: "" },
+            { distance: "5K", gender: "M", agegroup: "50+", rank: 8, name: "Gregg Baldinger", time: "0:18:39", race: "East River", date: "Oct 2019" , surface: "" },
+            { distance: "5K", gender: "M", agegroup: "50+", rank: 9, name: "Alun Williams", time: "0:18:55", race: "Wash Heights", date: "Mar 2018" , surface: "" },
+            { distance: "5K", gender: "M", agegroup: "50+", rank: 10, name: "Wataru Iwata", time: "0:19:53", race: "Percy Sutton", date: "Aug 2017" , surface: "" },
+            { distance: "4M", gender: "M", agegroup: "50+", rank: 1, name: "Joseph Logan", time: "0:22:10", race: "Race for the kids", date: "Apr 2022" , surface: "" },
+            { distance: "4M", gender: "M", agegroup: "50+", rank: 2, name: "Joe Chan", time: "0:23:16", race: "Gridiron", date: "Feb 2022" , surface: "" },
+            { distance: "4M", gender: "M", agegroup: "50+", rank: 3, name: "Alexander Walsh", time: "0:23:19", race: "Run As One", date: "Apr 2025" , surface: "" },
+            { distance: "4M", gender: "M", agegroup: "50+", rank: 4, name: "Steve Fahmie", time: "0:24:01", race: "Retro Run", date: "Aug 2021" , surface: "" },
+            { distance: "4M", gender: "M", agegroup: "50+", rank: 5, name: "Masamichi Udagawa", time: "0:24:07", race: "Run As One", date: "Apr 2025" , surface: "" },
+            { distance: "4M", gender: "M", agegroup: "50+", rank: 6, name: "Alun Williams", time: "0:24:25", race: "Run As One", date: "Apr 2013" , surface: "" },
+            { distance: "4M", gender: "M", agegroup: "50+", rank: 7, name: "Drew Reynolds", time: "0:24:27", race: "Pride Run", date: "Jun 2023" , surface: "" },
+            { distance: "4M", gender: "M", agegroup: "50+", rank: 8, name: "Gregg Baldinger", time: "0:24:48", race: "Gridiron", date: "Feb 2022" , surface: "" },
+            { distance: "4M", gender: "M", agegroup: "50+", rank: 9, name: "Henry Arroyo", time: "0:25:44", race: "Achilles", date: "Jun 2019" , surface: "" },
+            { distance: "4M", gender: "M", agegroup: "50+", rank: 10, name: "Anthony Thomas", time: "0:26:04", race: "Run for the Parks", date: "Apr 2015" , surface: "" },
+            { distance: "5M", gender: "M", agegroup: "50+", rank: 1, name: "Joseph Logan", time: "0:28:45", race: "Team Champs", date: "Jul 2023" , surface: "" },
+            { distance: "5M", gender: "M", agegroup: "50+", rank: 2, name: "Alex Walsh", time: "0:29:58", race: "Team Champs", date: "Jul 2024" , surface: "" },
+            { distance: "5M", gender: "M", agegroup: "50+", rank: 3, name: "Simon Wells", time: "0:30:04", race: "Team Champs", date: "Jul 2025" , surface: "" },
+            { distance: "5M", gender: "M", agegroup: "50+", rank: 4, name: "Joe Chan", time: "0:30:05", race: "Team Champs", date: "Jul 2022" , surface: "" },
+            { distance: "5M", gender: "M", agegroup: "50+", rank: 5, name: "Masamichi Udagawa", time: "0:30:07", race: "Team Champs", date: "Jul 2024" , surface: "" },
+            { distance: "5M", gender: "M", agegroup: "50+", rank: 6, name: "Steve Fahmie", time: "0:30:08", race: "Team Champs", date: "Jul 2022" , surface: "" },
+            { distance: "5M", gender: "M", agegroup: "50+", rank: 7, name: "Gregg Baldinger", time: "0:30:58", race: "Team Champs", date: "Jul 2022" , surface: "" },
+            { distance: "5M", gender: "M", agegroup: "50+", rank: 8, name: "Alun Williams", time: "0:31:00", race: "Portugal Day", date: "Jun 2011" , surface: "" },
+            { distance: "5M", gender: "M", agegroup: "50+", rank: 9, name: "Drew Reynolds", time: "0:31:03", race: "Team Champs", date: "Jul 2023" , surface: "" },
+            { distance: "5M", gender: "M", agegroup: "50+", rank: 10, name: "Quinn Batson", time: "0:31:49", race: "Team Champs", date: "Jul 2018" , surface: "" },
+            { distance: "10K", gender: "M", agegroup: "50+", rank: 1, name: "Joseph Logan", time: "0:36:14", race: "Cow Harbor", date: "Sep 2023" , surface: "" },
+            { distance: "10K", gender: "M", agegroup: "50+", rank: 2, name: "Alun Williams", time: "0:37:42", race: "Healthy Kidney", date: "Apr 2017" , surface: "" },
+            { distance: "10K", gender: "M", agegroup: "50+", rank: 3, name: "Masamichi Udagawa", time: "0:37:46", race: "Queens", date: "Jun 2022" , surface: "" },
+            { distance: "10K", gender: "M", agegroup: "50+", rank: 4, name: "Joe Chan", time: "0:38:08", race: "Queens", date: "Jun 2022" , surface: "" },
+            { distance: "10K", gender: "M", agegroup: "50+", rank: 5, name: "Steve Fahmie", time: "0:38:50", race: "Queens", date: "Jun 2022" , surface: "" },
+            { distance: "10K", gender: "M", agegroup: "50+", rank: 6, name: "Henry Arroyo", time: "0:39:17", race: "McCarren", date: "May 2019" , surface: "" },
+            { distance: "10K", gender: "M", agegroup: "50+", rank: 7, name: "Quinn Batson", time: "0:39:24", race: "Scotland Run", date: "Apr 2014" , surface: "" },
+            { distance: "10K", gender: "M", agegroup: "50+", rank: 8, name: "Gregg Baldinger", time: "0:39:24", race: "Grete's Great Gallop", date: "Aug 2023" , surface: "" },
+            { distance: "10K", gender: "M", agegroup: "50+", rank: 9, name: "Martin BrancH-Shaw", time: "0:40:23", race: "Healthy Kidney", date: "Apr 2017" , surface: "" },
+            { distance: "10K", gender: "M", agegroup: "50+", rank: 10, name: "Wataru Iwata", time: "0:40:30", race: "Queens", date: "Jun 2017" , surface: "" },
+            { distance: "15K", gender: "M", agegroup: "50+", rank: 1, name: "Joseph Logan", time: "0:55:27", race: "Ted Corbitt", date: "Dec 2022" , surface: "" },
+            { distance: "15K", gender: "M", agegroup: "50+", rank: 2, name: "Joe Chan", time: "0:57:15", race: "Ted Corbitt", date: "Dec 2023" , surface: "" },
+            { distance: "15K", gender: "M", agegroup: "50+", rank: 3, name: "Masamichi Udagawa", time: "0:57:40", race: "Ted Corbitt", date: "Dec 2023" , surface: "" },
+            { distance: "15K", gender: "M", agegroup: "50+", rank: 4, name: "Zandy Mangold", time: "0:57:59", race: "Ted Corbitt", date: "Dec 2023" , surface: "" },
+            { distance: "15K", gender: "M", agegroup: "50+", rank: 5, name: "Alexander Walsh", time: "0:58:17", race: "Ted Corbitt", date: "Dec 2024" , surface: "" },
+            { distance: "15K", gender: "M", agegroup: "50+", rank: 5, name: "Alun Williams", time: "0:58:46", race: "Ted Corbitt", date: "Dec 2017" , surface: "" },
+            { distance: "15K", gender: "M", agegroup: "50+", rank: 6, name: "Gregg Baldinger", time: "1:01:49", race: "Ted Corbitt", date: "Dec 2018" , surface: "" },
+            { distance: "15K", gender: "M", agegroup: "50+", rank: 7, name: "Wataru Iwata", time: "1:02:34", race: "Ted Corbitt", date: "Dec 2016" , surface: "" },
+            { distance: "15K", gender: "M", agegroup: "50+", rank: 8, name: "Martin Branch-Shaw", time: "1:02:43", race: "Ted Corbitt", date: "Dec 2017" , surface: "" },
+            { distance: "15K", gender: "M", agegroup: "50+", rank: 9, name: "Quinn Batson", time: "1:02:54", race: "Ted Corbitt", date: "Dec 2013" , surface: "" },
+            { distance: "15K", gender: "M", agegroup: "50+", rank: 10, name: "Derek Bronston", time: "1:05:41", race: "Ted Corbitt", date: "Dec 2019" , surface: "" },
+            { distance: "10M", gender: "M", agegroup: "50+", rank: 1, name: "Joseph Logan", time: "1:01:10", race: "Bronx", date: "Sep 2022" , surface: "" },
+            { distance: "10M", gender: "M", agegroup: "50+", rank: 2, name: "Masamichi Udagawa", time: "1:02:00", race: "Bronx", date: "Sep 2023" , surface: "" },
+            { distance: "10M", gender: "M", agegroup: "50+", rank: 3, name: "Alex Walsh", time: "1:02:08", race: "Bronx", date: "Sep 2024" , surface: "" },
+            { distance: "10M", gender: "M", agegroup: "50+", rank: 4, name: "Alun Williams", time: "1:02:38", race: "Bronx", date: "Sep 2017" , surface: "" },
+            { distance: "10M", gender: "M", agegroup: "50+", rank: 5, name: "Joe Chan", time: "1:02:49", race: "Bronx", date: "Sep 2024" , surface: "" },
+            { distance: "10M", gender: "M", agegroup: "50+", rank: 6, name: "Gregg Baldinger", time: "1:04:52", race: "Bronx", date: "Sep 2022" , surface: "" },
+            { distance: "10M", gender: "M", agegroup: "50+", rank: 7, name: "Henry Arroyo", time: "1:05:43", race: "Bronx", date: "Sep 2019" , surface: "" },
+            { distance: "10M", gender: "M", agegroup: "50+", rank: 8, name: "Wataru Iwata", time: "1:05:49", race: "Bronx", date: "Sep 2018" , surface: "" },
+            { distance: "10M", gender: "M", agegroup: "50+", rank: 9, name: "Drew Reynolds", time: "1:06:44", race: "Bronx", date: "Sep 2023" , surface: "" },
+            { distance: "10M", gender: "M", agegroup: "50+", rank: 10, name: "Derek Bronston", time: "1:08:53", race: "Bronx", date: "Sep 2019" , surface: "" },
+            { distance: "Half Marathon", gender: "M", agegroup: "50+", rank: 1, name: "Joseph Logan", time: "1:18:45", race: "Brooklyn", date: "May 2022" , surface: "" },
+            { distance: "Half Marathon", gender: "M", agegroup: "50+", rank: 2, name: "Joe Chan", time: "1:20:45", race: "Loco", date: "Oct 2021" , surface: "" },
+            { distance: "Half Marathon", gender: "M", agegroup: "50+", rank: 3, name: "Masamichi Udagawa", time: "1:21:47", race: "Brooklyn", date: "May 2023" , surface: "" },
+            { distance: "Half Marathon", gender: "M", agegroup: "50+", rank: 4, name: "Adam Cohen", time: "1:22:00", race: "NYC", date: "March 2025" , surface: "" },
+            { distance: "Half Marathon", gender: "M", agegroup: "50+", rank: 5, name: "Alun Williams", time: "1:23:05", race: "NYC", date: "Mar 2017" , surface: "" },
+            { distance: "Half Marathon", gender: "M", agegroup: "50+", rank: 6, name: "Steve Fahmie", time: "1:23:34", race: "Staten Island", date: "Oct 2022" , surface: "" },
+            { distance: "Half Marathon", gender: "M", agegroup: "50+", rank: 7, name: "Alex Walsh", time: "1:24:12", race: "Staten Island", date: "Oct 2024" , surface: "" },
+            { distance: "Half Marathon", gender: "M", agegroup: "50+", rank: 8, name: "Gregg Baldinger", time: "1:24:42", race: "Brooklyn", date: "May 2022" , surface: "" },
+            { distance: "Half Marathon", gender: "M", agegroup: "50+", rank: 9, name: "Wataru Iwata", time: "1:26:09", race: "Staten Island", date: "Oct 2018" , surface: "" },
+            { distance: "Half Marathon", gender: "M", agegroup: "50+", rank: 10, name: "Henry Arroyo", time: "1:27:39", race: "NYC", date: "Mar 2019" , surface: "" },
+            { distance: "Marathon", gender: "M", agegroup: "50+", rank: 1, name: "Joseph Logan", time: "2:45:37", race: "CIM", date: "Dec 2023" , surface: "" },
+            { distance: "Marathon", gender: "M", agegroup: "50+", rank: 2, name: "Joe Chan", time: "2:48:41", race: "Rotterdam", date: "Apr 2022" , surface: "" },
+            { distance: "Marathon", gender: "M", agegroup: "50+", rank: 3, name: "Gregg Baldinger", time: "2:54:29", race: "CIM", date: "Dec 2019" , surface: "" },
+            { distance: "Marathon", gender: "M", agegroup: "50+", rank: 4, name: "Adam Cohen", time: "2:56:00", race: "Boston", date: "Apr 2025" , surface: "" },
+            { distance: "Marathon", gender: "M", agegroup: "50+", rank: 5, name: "Alun Williams", time: "2:56:39", race: "New York", date: "Nov 2016" , surface: "" },
+            { distance: "Marathon", gender: "M", agegroup: "50+", rank: 6, name: "Masamichi Udagawa", time: "2:56:57", race: "New York", date: "Nov 2021" , surface: "" },
+            { distance: "Marathon", gender: "M", agegroup: "50+", rank: 7, name: "Zandy Mangold", time: "2:57:31", race: "Boston", date: "Apr 2024" , surface: "" },
+            { distance: "Marathon", gender: "M", agegroup: "50+", rank: 8, name: "Arthur Dobelis", time: "2:58:49", race: "New York", date: "Nov 2024" , surface: "" },
+            { distance: "Marathon", gender: "M", agegroup: "50+", rank: 9, name: "Wataru Iwata", time: "3:07:44", race: "New York", date: "Nov 2018" , surface: "" },
+            { distance: "Marathon", gender: "M", agegroup: "50+", rank: 10, name: "Joseph Wojcik", time: "3:08:08", race: "New York", date: "Nov 2015" , surface: "" },
+            { distance: "NY Marathon", gender: "M", agegroup: "50+", rank: 1, name: "Gregg Baldinger", time: "2:55:52", race: "New York", date: "Nov 2019" , surface: "" },
+            { distance: "NY Marathon", gender: "M", agegroup: "50+", rank: 2, name: "Alun Williams", time: "2:56:39", race: "New York", date: "Nov 2016" , surface: "" },
+            { distance: "NY Marathon", gender: "M", agegroup: "50+", rank: 3, name: "Masamichi Udagawa", time: "2:56:57", race: "New York", date: "Nov 2021" , surface: "" },
+            { distance: "NY Marathon", gender: "M", agegroup: "50+", rank: 4, name: "Arthur Dobelis", time: "2:58:49", race: "New York", date: "Nov 2024" , surface: "" },
+            { distance: "NY Marathon", gender: "M", agegroup: "50+", rank: 5, name: "Joseph Logan", time: "3:01:08", race: "New York", date: "Nov 2022" , surface: "" },
+            { distance: "NY Marathon", gender: "M", agegroup: "50+", rank: 6, name: "Wataru Iwata", time: "3:07:44", race: "New York", date: "Nov 2016" , surface: "" },
+            { distance: "NY Marathon", gender: "M", agegroup: "50+", rank: 7, name: "Joseph Wojcik", time: "3:08:08", race: "New York", date: "Nov 2015" , surface: "" },
+            { distance: "NY Marathon", gender: "M", agegroup: "50+", rank: 8, name: "Seth Kean", time: "3:13:01", race: "New York", date: "Nov 2024" , surface: "" },
+            { distance: "NY Marathon", gender: "M", agegroup: "50+", rank: 9, name: "Anthony Thomas", time: "3:21:19", race: "New York", date: "Nov 2014" , surface: "" },
+            { distance: "NY Marathon", gender: "M", agegroup: "50+", rank: 10, name: "Wesley Adams", time: "3:24:47", race: "New York", date: "Nov 2013" , surface: "" },
+            { distance: "Mile", gender: "F", agegroup: "50+", rank: 1, name: "Sarah Trigg", time: "0:05:39", race: "Fifth Ave Mile", date: "Sep 2023" , surface: "" },
+            { distance: "Mile", gender: "F", agegroup: "50+", rank: 2, name: "Melissa Funk Weller", time: "0:06:02", race: "Fifth Ave Mile", date: "Sep 2023" , surface: "" },
+            { distance: "Mile", gender: "F", agegroup: "50+", rank: 3, name: "Clementina Cracroft", time: "0:06:29", race: "Fifth Ave Mile", date: "Sep 2024" , surface: "" },
+            { distance: "Mile", gender: "F", agegroup: "50+", rank: 4, name: "Karen Meadows", time: "0:07:10", race: "Fifth Ave Mile", date: "Sep 2024" , surface: "" },
+            { distance: "Mile", gender: "F", agegroup: "50+", rank: 5, name: "Valerie Flora", time: "0:07:17", race: "Fifth Ave Mile", date: "Sep 2013" , surface: "" },
+            { distance: "Mile", gender: "F", agegroup: "50+", rank: 6, name: "Claire Crossman", time: "0:07:19", race: "Fifth Ave Mile", date: "Sep 2021" , surface: "" },
+            { distance: "Mile", gender: "F", agegroup: "50+", rank: 7, name: "Tracey Paulsen", time: "0:07:31", race: "Fifth Ave Mile", date: "Sep 2016" , surface: "" },
+            { distance: "Mile", gender: "F", agegroup: "50+", rank: 8, name: "Yokasta Evans-Lora", time: "0:07:31", race: "Fifth Ave Mile", date: "Nov 2022" , surface: "" },
+            { distance: "Mile", gender: "F", agegroup: "50+", rank: 9, name: "Carla Heiss", time: "0:07:33", race: "Fifth Ave Mile", date: "Sep 2019" , surface: "" },
+            { distance: "Mile", gender: "F", agegroup: "50+", rank: 10, name: "Shawn Young", time: "0:07:37", race: "Fifth Ave Mile", date: "Sep 2015" , surface: "" },
+            { distance: "3K", gender: "F", agegroup: "50+", rank: 1, name: "Sarah Trigg", time: "0:11:13", race: "Night at the Races", date: "Jan 2025" , surface: "" },
+            { distance: "5K", gender: "F", agegroup: "50+", rank: 1, name: "Sarah Trigg", time: "0:19:21", race: "Night at the Races", date: "Jan 2024" , surface: "" },
+            { distance: "5K", gender: "F", agegroup: "50+", rank: 2, name: "Melissa Funk Weller", time: "0:21:16", race: "Wash Heights", date: "Mar 2024" , surface: "" },
+            { distance: "5K", gender: "F", agegroup: "50+", rank: 3, name: "Jessica Boucher", time: "0:23:09", race: "Wash Heights", date: "Mar 2024" , surface: "" },
+            { distance: "5K", gender: "F", agegroup: "50+", rank: 4, name: "Connie Bock", time: "0:23:13", race: "NYC Runs 5k", date: "Aug 2023" , surface: "" },
+            { distance: "5K", gender: "F", agegroup: "50+", rank: 5, name: "Yuka O'Connor", time: "0:23:28", race: "Wash Heights", date: "Mar 2020" , surface: "" },
+            { distance: "5K", gender: "F", agegroup: "50+", rank: 6, name: "Gwendolyn Bevis", time: "0:23:39", race: "Wash Heights", date: "Mar 2014" , surface: "" },
+            { distance: "5K", gender: "F", agegroup: "50+", rank: 7, name: "Karen Meadows", time: "0:24:43", race: "Percy Sutton", date: "Aug 2023" , surface: "" },
+            { distance: "5K", gender: "F", agegroup: "50+", rank: 8, name: "Claire Crossman", time: "0:24:56", race: "Newport-Mesa Spirit Run", date: "May 2019" , surface: "" },
+            { distance: "5K", gender: "F", agegroup: "50+", rank: 9, name: "Patricia Chongtenn", time: "0:25:03", race: "Jingle Bell Jog", date: "Dec 2017" , surface: "" },
+            { distance: "5K", gender: "F", agegroup: "50+", rank: 10, name: "Valerie Flora", time: "0:25:31", race: "Wash Heights", date: "Mar 2014" , surface: "" },
+            { distance: "4M", gender: "F", agegroup: "50+", rank: 1, name: "Sarah Trigg", time: "0:25:22", race: "Run As One", date: "Apr 2025" , surface: "" },
+            { distance: "4M", gender: "F", agegroup: "50+", rank: 2, name: "Pamela Hunt", time: "0:26:18", race: "Run As One", date: "Apr 2025" , surface: "" },
+            { distance: "4M", gender: "F", agegroup: "50+", rank: 3, name: "Clementina Cracroft", time: "0:28:04", race: "Run As One", date: "Apr 2025" , surface: "" },
+            { distance: "4M", gender: "F", agegroup: "50+", rank: 4, name: "Melissa Funk Weller", time: "0:28:36", race: "Gridiron", date: "Feb 2024" , surface: "" },
+            { distance: "4M", gender: "F", agegroup: "50+", rank: 5, name: "Gwendolyn Bevis", time: "0:29:26", race: "Race to Deliver", date: "Nov 2012" , surface: "" },
+            { distance: "4M", gender: "F", agegroup: "50+", rank: 6, name: "Connie Bock", time: "0:29:49", race: "Al Gordon", date: "Feb 2022" , surface: "" },
+            { distance: "4M", gender: "F", agegroup: "50+", rank: 7, name: "Jessica Boucher", time: "0:30:00", race: "Gridiron", date: "Feb 2024" , surface: "" },
+            { distance: "4M", gender: "F", agegroup: "50+", rank: 8, name: "Karen Meadows", time: "0:30:37", race: "Run As One", date: "Apr 2025" , surface: "" },
+            { distance: "4M", gender: "F", agegroup: "50+", rank: 9, name: "Megan McFarland", time: "0:31:14", race: "Run As One", date: "Apr 2018" , surface: "" },
+            { distance: "4M", gender: "F", agegroup: "50+", rank: 10, name: "Valerie Flora", time: "0:31:53", race: "Run for the Parks", date: "Apr 2014" , surface: "" },
+            { distance: "5M", gender: "F", agegroup: "50+", rank: 1, name: "Sarah Trigg", time: "0:32:09", race: "Team Champs", date: "Jul 2025" , surface: "" },
+            { distance: "5M", gender: "F", agegroup: "50+", rank: 2, name: "Pamela Hunt", time: "0:33:33", race: "Team Champs", date: "Jul 2025" , surface: "" },
+            { distance: "5M", gender: "F", agegroup: "50+", rank: 3, name: "Clementina Cracroft", time: "0:36:00", race: "Team Champs", date: "Jul 2025" , surface: "" },
+            { distance: "5M", gender: "F", agegroup: "50+", rank: 4, name: "Sigi Moeslinger", time: "0:36:05", race: "Team Champs", date: "Jul 2024" , surface: "" },
+            { distance: "5M", gender: "F", agegroup: "50+", rank: 5, name: "Gwendolyn Bevis", time: "0:37:20", race: "Join the Voices", date: "Dec 2012" , surface: "" },
+            { distance: "5M", gender: "F", agegroup: "50+", rank: 6, name: "Cindy G Sterling", time: "0:39:06", race: "Join the Voices", date: "Dec 2012" , surface: "" },
+            { distance: "5M", gender: "F", agegroup: "50+", rank: 7, name: "Karen Meadows", time: "0:39:52", race: "Team Champs", date: "Jul 2024" , surface: "" },
+            { distance: "5M", gender: "F", agegroup: "50+", rank: 8, name: "Valerie Flora", time: "0:40:12", race: "PS Marathon Kickoff", date: "Oct 2014" , surface: "" },
+            { distance: "5M", gender: "F", agegroup: "50+", rank: 9, name: "Pamela Pratt-Galik", time: "0:40:54", race: "Join the Voices", date: "Dec 2012" , surface: "" },
+            { distance: "5M", gender: "F", agegroup: "50+", rank: 10, name: "Connie Bock", time: "0:41:22", race: "Team Champs", date: "Jul 2025" , surface: "" },
+            { distance: "10K", gender: "F", agegroup: "50+", rank: 1, name: "Sarah Trigg", time: "0:40:11", race: "WMA World Championships", date: "Mar 2025" , surface: "" },
+            { distance: "10K", gender: "F", agegroup: "50+", rank: 2, name: "Sigi Moeslinger", time: "0:43:37", race: "Queens", date: "Jun 2024" , surface: "" },
+            { distance: "10K", gender: "F", agegroup: "50+", rank: 3, name: "Clementina Cracroft", time: "0:45:42", race: "Queens", date: "Jun 2024" , surface: "" },
+            { distance: "10K", gender: "F", agegroup: "50+", rank: 4, name: "Megan McFarland", time: "0:47:12", race: "Healthy Kidney", date: "May 2013" , surface: "" },
+            { distance: "10K", gender: "F", agegroup: "50+", rank: 5, name: "Gwendolyn Bevis", time: "0:47:34", race: "Healthy Kidney", date: "May 2012" , surface: "" },
+            { distance: "10K", gender: "F", agegroup: "50+", rank: 6, name: "Connie Bock", time: "0:48:02", race: "Joe Kleinerman", date: "Jan 2024" , surface: "" },
+            { distance: "10K", gender: "F", agegroup: "50+", rank: 7, name: "Melissa Funk Weller", time: "0:50:04", race: "NY Mini 10k", date: "Jun 2024" , surface: "" },
+            { distance: "10K", gender: "F", agegroup: "50+", rank: 8, name: "Karen Meadows", time: "0:50:21", race: "Grete's Great Gallop", date: "Aug 2024" , surface: "" },
+            { distance: "10K", gender: "F", agegroup: "50+", rank: 9, name: "Roe Gallo", time: "0:52:00", race: "Manhattan", date: "Feb 2022" , surface: "" },
+            { distance: "10K", gender: "F", agegroup: "50+", rank: 10, name: "Claire Crossman", time: "0:52:29", race: "Healthy Kidney", date: "Apr 2019" , surface: "" },
+            { distance: "15K", gender: "F", agegroup: "50+", rank: 1, name: "Sarah Trigg", time: "1:02:21", race: "Ted Corbitt", date: "Dec 2024" , surface: "" },
+            { distance: "15K", gender: "F", agegroup: "50+", rank: 2, name: "Caroline McNeill", time: "1:06:05", race: "Ted Corbitt", date: "Dec 2021" , surface: "" },
+            { distance: "15K", gender: "F", agegroup: "50+", rank: 3, name: "Sigi Moeslinger", time: "1:08:18", race: "Ted Corbitt", date: "Dec 2024" , surface: "" },
+            { distance: "15K", gender: "F", agegroup: "50+", rank: 4, name: "Clementina Cracroft", time: "1:09:34", race: "Ted Corbitt", date: "Dec 2024" , surface: "" },
+            { distance: "15K", gender: "F", agegroup: "50+", rank: 5, name: "Gwendolyn Bevis", time: "1:12:40", race: "Ted Corbitt", date: "Dec 2013" , surface: "" },
+            { distance: "15K", gender: "F", agegroup: "50+", rank: 6, name: "Mari White", time: "1:15:32", race: "Ted Corbitt", date: "Dec 2017" , surface: "" },
+            { distance: "15K", gender: "F", agegroup: "50+", rank: 7, name: "Connie Bock", time: "1:16:10", race: "Ted Corbitt", date: "Dec 2024" , surface: "" },
+            { distance: "15K", gender: "F", agegroup: "50+", rank: 8, name: "Karen Meadows", time: "1:17:51", race: "Ted Corbitt", date: "Dec 2024" , surface: "" },
+            { distance: "15K", gender: "F", agegroup: "50+", rank: 9, name: "Cindy Sterling", time: "1:18:38", race: "Ted Corbitt", date: "Dec 2013" , surface: "" },
+            { distance: "15K", gender: "F", agegroup: "50+", rank: 10, name: "Claire Crossman", time: "1:20:09", race: "Ted Corbitt", date: "Dec 2018" , surface: "" },
+            { distance: "10M", gender: "F", agegroup: "50+", rank: 1, name: "Sarah Trigg", time: "1:04:43", race: "Bronx", date: "Sep 2024" , surface: "" },
+            { distance: "10M", gender: "F", agegroup: "50+", rank: 2, name: "Melissa Funk Waller", time: "1:10:52", race: "Bronx", date: "Sep 2023" , surface: "" },
+            { distance: "10M", gender: "F", agegroup: "50+", rank: 3, name: "Clementina Cracroft", time: "1:12:46", race: "Bronx", date: "Sep 2024" , surface: "" },
+            { distance: "10M", gender: "F", agegroup: "50+", rank: 4, name: "Connie Bock", time: "1:16:35", race: "Bronx", date: "Sep 2023" , surface: "" },
+            { distance: "10M", gender: "F", agegroup: "50+", rank: 5, name: "Karen Meadows", time: "1:22:16", race: "Bronx", date: "Sep 2024" , surface: "" },
+            { distance: "10M", gender: "F", agegroup: "50+", rank: 6, name: "Pamela Pratt-Galik", time: "1:27:26", race: "Bronx", date: "Sep 2013" , surface: "" },
+            { distance: "10M", gender: "F", agegroup: "50+", rank: 7, name: "Roe Gallo", time: "1:28:56", race: "Bronx", date: "Sep 2023" , surface: "" },
+            { distance: "10M", gender: "F", agegroup: "50+", rank: 8, name: "Claire Crossman", time: "1:29:39", race: "Bronx", date: "Sep 2021" , surface: "" },
+            { distance: "10M", gender: "F", agegroup: "50+", rank: 9, name: "Shawn Young", time: "1:34:27", race: "Bronx", date: "Sep 2015" , surface: "" },
+            { distance: "10M", gender: "F", agegroup: "50+", rank: 10, name: "Valerie Flora", time: "1:34:51", race: "Bronx", date: "Sep 2016" , surface: "" },
+            { distance: "Half Marathon", gender: "F", agegroup: "50+", rank: 1, name: "Sarah Trigg", time: "1:27:52", race: "Project 13.1", date: "Mar 2025" , surface: "" },
+            { distance: "Half Marathon", gender: "F", agegroup: "50+", rank: 2, name: "Pamela Hunt", time: "1:33:56", race: "Brooklyn Half", date: "May 2025" , surface: "" },
+            { distance: "Half Marathon", gender: "F", agegroup: "50+", rank: 3, name: "Sigi Moeslinger", time: "1:34:40", race: "Brooklyn", date: "March 2025" , surface: "" },
+            { distance: "Half Marathon", gender: "F", agegroup: "50+", rank: 4, name: "Clementina Cracroft", time: "1:37:48", race: "NYC", date: "May 2024" , surface: "" },
+            { distance: "Half Marathon", gender: "F", agegroup: "50+", rank: 5, name: "Connie Bock", time: "1:42:19", race: "Staten Island", date: "Oct 2023" , surface: "" },
+            { distance: "Half Marathon", gender: "F", agegroup: "50+", rank: 6, name: "Gwendolyn Bevis", time: "1:42:47", race: "Brooklyn", date: "May 2012" , surface: "" },
+            { distance: "Half Marathon", gender: "F", agegroup: "50+", rank: 7, name: "Jessica Boucher", time: "1:44:26", race: "NYC", date: "Mar 2024" , surface: "" },
+            { distance: "Half Marathon", gender: "F", agegroup: "50+", rank: 8, name: "Karen Meadows", time: "1:48:16", race: "NYC", date: "March 2025" , surface: "" },
+            { distance: "Half Marathon", gender: "F", agegroup: "50+", rank: 9, name: "Cindy G Sterling", time: "1:50:48", race: "Brooklyn", date: "May 2012" , surface: "" },
+            { distance: "Half Marathon", gender: "F", agegroup: "50+", rank: 10, name: "Pamela Pratt-Galik", time: "1:52:43", race: "Staten Island", date: "Oct 2013" , surface: "" },
+            { distance: "Marathon", gender: "F", agegroup: "50+", rank: 1, name: "Sarah Trigg", time: "3:05:17", race: "New York", date: "Nov 2024" , surface: "" },
+            { distance: "Marathon", gender: "F", agegroup: "50+", rank: 2, name: "Caroline McNeill", time: "3:16:13", race: "Boston", date: "Oct 2021" , surface: "" },
+            { distance: "Marathon", gender: "F", agegroup: "50+", rank: 3, name: "Sigi Moeslinger", time: "3:28:29", race: "New York", date: "Nov 2024" , surface: "" },
+            { distance: "Marathon", gender: "F", agegroup: "50+", rank: 4, name: "Clementina Cracroft", time: "3:33:19", race: "Dublin", date: "Oct 2024" , surface: "" },
+            { distance: "Marathon", gender: "F", agegroup: "50+", rank: 5, name: "Gwendolyn Bevis", time: "3:37:53", race: "New York", date: "Nov 2013" , surface: "" },
+            { distance: "Marathon", gender: "F", agegroup: "50+", rank: 6, name: "Connie Bock", time: "3:54:41", race: "Philadelphia", date: "Nov 2024" , surface: "" },
+            { distance: "Marathon", gender: "F", agegroup: "50+", rank: 7, name: "Karen Meadows", time: "3:58:20", race: "Wineglass", date: "Oct 2024" , surface: "" },
+            { distance: "Marathon", gender: "F", agegroup: "50+", rank: 8, name: "Valerie Flora", time: "4:01:55", race: "New York", date: "Nov 2013" , surface: "" },
+            { distance: "Marathon", gender: "F", agegroup: "50+", rank: 9, name: "Claire Crossman", time: "4:20:17", race: "New York", date: "Nov 2021" , surface: "" },
+            { distance: "Marathon", gender: "F", agegroup: "50+", rank: 10, name: "Pamela Pratt-Galik", time: "4:34:43", race: "New York", date: "Nov 2013" , surface: "" },
+            { distance: "NY Marathon", gender: "F", agegroup: "50+", rank: 1, name: "Sarah Trigg", time: "3:05:17", race: "New York", date: "Nov 2024" , surface: "" },
+            { distance: "NY Marathon", gender: "F", agegroup: "50+", rank: 2, name: "Caroline McNeill", time: "3:18:08", race: "New York", date: "Nov 2021" , surface: "" },
+            { distance: "NY Marathon", gender: "F", agegroup: "50+", rank: 3, name: "Sigi Moeslinger", time: "3:28:29", race: "New York", date: "Nov 2024" , surface: "" },
+            { distance: "NY Marathon", gender: "F", agegroup: "50+", rank: 4, name: "Clementina Cracroft", time: "3:37:30", race: "New York", date: "Nov 2024" , surface: "" },
+            { distance: "NY Marathon", gender: "F", agegroup: "50+", rank: 5, name: "Gwendolyn Bevis", time: "3:37:53", race: "New York", date: "Nov 2013" , surface: "" },
+            { distance: "NY Marathon", gender: "F", agegroup: "50+", rank: 6, name: "Connie Bock", time: "3:59:18", race: "New York", date: "Nov 2024" , surface: "" },
+            { distance: "NY Marathon", gender: "F", agegroup: "50+", rank: 7, name: "Valerie Flora", time: "4:01:55", race: "New York", date: "Nov 2013" , surface: "" },
+            { distance: "NY Marathon", gender: "F", agegroup: "50+", rank: 8, name: "Karen Meadows", time: "4:09:11", race: "New York", date: "Nov 2024" , surface: "" },
+            { distance: "NY Marathon", gender: "F", agegroup: "50+", rank: 9, name: "Claire Crossman", time: "4:20:17", race: "New York", date: "Nov 2021" , surface: "" },
+            { distance: "NY Marathon", gender: "F", agegroup: "50+", rank: 10, name: "Pamela Pratt-Galik", time: "4:34:43", race: "New York", date: "Nov 2013" , surface: "" }
+        ];
+
+        function getRankBadgeClass(rank) {
+            switch(rank) {
+                case 1: return 'nbr-rank-badge first';
+                case 2: return 'nbr-rank-badge second';
+                case 3: return 'nbr-rank-badge third';
+                default: return 'nbr-rank-badge';
+            }
+        }
+
+        function loadTableData() {
+            const tbody = document.getElementById('raceResults');
+            tbody.innerHTML = '';
+            data.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.setAttribute('data-distance', row.distance);
+                tr.setAttribute('data-gender', row.gender);
+                tr.setAttribute('data-agegroup', row.agegroup);
+                tr.setAttribute('data-surface', row.surface);
+
+                tr.innerHTML = `
+                    <td><span class="${getRankBadgeClass(row.rank)}">${row.rank}</span></td>
+                    <td class="nbr-name-cell">${row.name}</td>
+                    <td class="nbr-time-cell">${row.time}</td>
+                    <td class="nbr-race-cell">${row.race}</td>
+                    <td class="nbr-date-cell">${row.date}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function toggleSurfaceFilter() {
+            const distanceFilter = document.getElementById('distanceFilter').value;
+            const ageGroupFilter = document.getElementById('ageGroupFilter').value;
+            const genderFilter = document.getElementById('genderFilter').value;
+            const surfaceFilterContainer = document.getElementById('surfaceFilterContainer');
+            const surfaceFilter = document.getElementById('surfaceFilter');
+            
+            // Store current selection before modifying options
+            const currentSelection = surfaceFilter.value;
+            
+            // Check if the selected combination has any records with surface data
+            const hasTrackRecords = data.some(record => 
+                record.distance === distanceFilter && 
+                record.gender === genderFilter && 
+                record.agegroup === ageGroupFilter && 
+                record.surface === 'Track'
+            );
+            const hasRoadRecords = data.some(record => 
+                record.distance === distanceFilter && 
+                record.gender === genderFilter && 
+                record.agegroup === ageGroupFilter && 
+                record.surface === 'Road'
+            );
+            const hasSurfaceData = hasTrackRecords || hasRoadRecords;
+            
+            if (hasSurfaceData) {
+                // Show surface filter and populate only available options
+                surfaceFilterContainer.classList.add('visible');
+                
+                // Clear existing options
+                surfaceFilter.innerHTML = '';
+                
+                // Add only available surface options
+                if (hasTrackRecords) {
+                    const trackOption = document.createElement('option');
+                    trackOption.value = 'Track';
+                    trackOption.textContent = 'Track';
+                    surfaceFilter.appendChild(trackOption);
+                }
+                
+                if (hasRoadRecords) {
+                    const roadOption = document.createElement('option');
+                    roadOption.value = 'Road';
+                    roadOption.textContent = 'Road';
+                    surfaceFilter.appendChild(roadOption);
+                }
+                
+                // Try to restore previous selection, otherwise default appropriately
+                if (hasTrackRecords && hasRoadRecords) {
+                    // Both options available - restore previous selection or default to Track
+                    if (currentSelection === 'Road' && hasRoadRecords) {
+                        surfaceFilter.value = 'Road';
+                    } else {
+                        surfaceFilter.value = 'Track';
+                    }
+                } else if (hasTrackRecords) {
+                    surfaceFilter.value = 'Track';
+                } else if (hasRoadRecords) {
+                    surfaceFilter.value = 'Road';
+                }
+            } else {
+                // Hide surface filter
+                surfaceFilterContainer.classList.remove('visible');
+                
+                // Reset surface filter to default state (with Track selected)
+                surfaceFilter.innerHTML = `
+                    <option value="Track" selected>Track</option>
+                    <option value="Road">Road</option>
+                `;
+            }
+        }
+
+        function onDistanceChange() {
+            // Update surface filter options based on new distance + current age group/gender
+            toggleSurfaceFilter();
+            // Then filter the table
+            filterTable();
+        }
+
+        function onAgeGroupGenderChange() {
+            // Update surface filter options based on current distance + new age group/gender
+            toggleSurfaceFilter();
+            // Then filter the table
+            filterTable();
+        }
+
+        function filterTable() {
+            const distanceFilter = document.getElementById('distanceFilter').value;
+            const ageGroupFilter = document.getElementById('ageGroupFilter').value;
+            const genderFilter = document.getElementById('genderFilter').value;
+            const surfaceFilter = document.getElementById('surfaceFilter').value;
+            const rows = document.querySelectorAll('#raceResults tr');
+            const noResults = document.getElementById('noResults');
+
+            let visibleCount = 0;
+
+            rows.forEach(row => {
+                const distance = row.getAttribute('data-distance');
+                const gender = row.getAttribute('data-gender');
+                const ageGroup = row.getAttribute('data-agegroup');
+                const surface = row.getAttribute('data-surface');
+
+                let showRow = true;
+
+                if (distanceFilter && distance !== distanceFilter) {
+                    showRow = false;
+                }
+
+                if (ageGroupFilter && ageGroup !== ageGroupFilter) {
+                    showRow = false;
+                }
+
+                if (genderFilter && gender !== genderFilter) {
+                    showRow = false;
+                }
+
+                // Only apply surface filter if surface filter is visible (has surface data)
+                const surfaceFilterContainer = document.getElementById('surfaceFilterContainer');
+                if (surfaceFilterContainer.classList.contains('visible') && surfaceFilter && surface !== surfaceFilter) {
+                    showRow = false;
+                }
+
+                row.style.display = showRow ? "" : "none";
+                if (showRow) visibleCount++;
+            });
+
+            noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+        }
+
+        window.onload = function() {
+            loadTableData();
+            toggleSurfaceFilter();
+            filterTable();
+        };
+    </script>
+</body>
+</html>
